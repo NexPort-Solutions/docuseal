@@ -66,13 +66,14 @@ class ApplicationController < ActionController::Base
     Docuseal.default_url_options
   end
 
-  def impersonate_user(user)
+  def impersonate_user(user, account: nil)
     raise ArgumentError unless user
     raise Pretender::Error unless true_user
 
     @impersonated_user = user
 
     request.session[:impersonated_user_id] = user.uuid
+    request.session[:selected_account_id] = account.id if account
   end
 
   def pagy_auto(collection, **keyword_args)

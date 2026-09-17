@@ -25,6 +25,8 @@ class Account < ApplicationRecord
   has_many :users, dependent: :destroy
   has_many :account_accesses, dependent: :destroy
   has_many :members, through: :account_accesses, source: :user
+  has_many :account_admin_accesses, -> { account_admins }, class_name: 'AccountAccess', inverse_of: :account
+  has_many :account_admins, through: :account_admin_accesses, source: :user
   has_many :encrypted_configs, dependent: :destroy
   has_many :account_configs, dependent: :destroy
   has_many :email_messages, dependent: :destroy
@@ -61,6 +63,12 @@ class Account < ApplicationRecord
 
   def branding_settings
     account_configs.find_or_initialize_by(key: AccountConfig::BRANDING_SETTINGS_KEY).value.to_h
+  end
+
+  def support_user
+    return if archived_at?
+
+    account_admins.active.order(:id).first
   end
 
   def branded_name

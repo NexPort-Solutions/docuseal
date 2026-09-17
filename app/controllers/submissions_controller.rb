@@ -36,7 +36,7 @@ class SubmissionsController < ApplicationController
   def create
     raise CanCan::AccessDenied unless can_create_submission_from_template?(@template)
 
-    save_template_message(@template, params) if params[:save_message] == '1'
+    save_template_message(@template, params) if params[:save_message] == '1' && can?(:update, @template)
 
     [params.delete(:subject), params.delete(:body)] if params[:is_custom_message] != '1'
 

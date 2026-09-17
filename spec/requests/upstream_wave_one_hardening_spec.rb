@@ -69,6 +69,26 @@ RSpec.describe 'Upstream Wave 1 hardening' do
       expect(response.headers['X-Content-Type-Options']).to eq('nosniff')
       expect(response.body).to be_empty
     end
+
+    it 'rejects a dangerous existing blob before proxy authorization' do
+      # Arrange
+      account = create(:account)
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: StringIO.new('script'),
+        filename: 'payload.PS1',
+        content_type: 'text/plain'
+      )
+      ActiveStorage::Attachment.create!(record: account, name: 'logo', blob:)
+
+      # Initial Assert
+      expect(blob.filename.extension.to_s.downcase).to eq('ps1')
+
+      # Act
+      head ActiveStorage::Blob.proxy_path(blob, expires_at: 1.hour.from_now)
+
+      # Assert
+      expect(response).to have_http_status(:unprocessable_content)
+    end
   end
 
   it 'serves script-like uploads as binary content' do

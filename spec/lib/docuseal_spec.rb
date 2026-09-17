@@ -22,6 +22,7 @@ RSpec.describe Docuseal do
 
       # Initial Assert
       expect { encrypted_config.value }.to raise_error(ActiveRecord::Encryption::Errors::Decryption)
+      described_class.refresh_default_url_options!
 
       # Act
       result = described_class.default_url_options

@@ -28,7 +28,7 @@ class Ability
 
     content_scope = ContentPermissions::Scope.new(user, account: current_account)
     readable_template_ids = normalize_ids(content_scope.readable_template_ids)
-    readable_submission_ids = normalize_ids(content_scope.readable_submission_ids)
+    readable_submission_template_ids = normalize_ids(content_scope.readable_submission_template_ids)
 
     can :read, Account, id: current_account.id
     can :read, Template, id: readable_template_ids
@@ -40,13 +40,18 @@ class Ability
     readable_folder_ids = normalize_ids(content_scope.readable_folder_ids)
 
     can :read, TemplateFolder, id: readable_folder_ids
-    can :read, Submission, id: readable_submission_ids
-    can :read, Submitter, submission_id: readable_submission_ids
+    can :read, Submission, template_id: readable_submission_template_ids
+    can :read, Submitter, submission: { template_id: readable_submission_template_ids }
+
+    if content_scope.can_view_untemplated_submissions?
+      can :read, Submission, account_id: current_account.id, template_id: nil
+      can :read, Submitter, account_id: current_account.id, submission: { template_id: nil }
+    end
 
     if user.contributor_for?(current_account)
       editable_template_ids = normalize_ids(content_scope.editable_template_ids)
       admin_template_ids = normalize_ids(content_scope.admin_template_ids)
-      admin_submission_ids = normalize_ids(content_scope.admin_submission_ids)
+      admin_submission_template_ids = normalize_ids(content_scope.admin_submission_template_ids)
 
       can :update, Template, id: editable_template_ids
       can :update, Template do |template|
@@ -67,8 +72,13 @@ class Ability
       can :manage_permissions, Template, id: admin_template_ids
       can :manage_permissions, TemplateFolder, id: manageable_folder_ids
       can :manage, TemplateSharing, template_id: admin_template_ids
-      can %i[update destroy], Submission, id: admin_submission_ids
-      can :manage, Submitter, submission_id: admin_submission_ids
+      can %i[update destroy], Submission, template_id: admin_submission_template_ids
+      can :manage, Submitter, submission: { template_id: admin_submission_template_ids }
+
+      if content_scope.can_manage_untemplated_submissions?
+        can %i[update destroy], Submission, account_id: current_account.id, template_id: nil
+        can :manage, Submitter, account_id: current_account.id, submission: { template_id: nil }
+      end
       can :manage, WebhookUrl, account_id: current_account.id
     end
 

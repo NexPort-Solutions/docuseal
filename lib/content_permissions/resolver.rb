@@ -99,12 +99,20 @@ module ContentPermissions
       resolve_submission(submission).submission_permission != ContentAccess::NO_ACCESS_PERMISSION
     end
 
+    def can_view_submissions_from_template?(template)
+      resolve_template(template).submission_permission != ContentAccess::NO_ACCESS_PERMISSION
+    end
+
     def can_edit_submission?(submission)
       resolve_submission(submission).submission_permission == ContentAccess::ADMIN_PERMISSION
     end
 
     def can_archive_submission?(submission)
       can_edit_submission?(submission)
+    end
+
+    def can_manage_submissions_from_template?(template)
+      resolve_template(template).submission_permission == ContentAccess::ADMIN_PERMISSION
     end
 
     def can_create_submission_from_template?(template)
@@ -137,7 +145,7 @@ module ContentPermissions
     end
 
     def build_template_result(template, account)
-      folder_result = resolve_folder(template.folder)
+      folder_result = resolve_folder(state_for(account)[:folders][template.folder_id])
       access = access_for(account, 'Template', template.id)
 
       template_permission, template_source =
@@ -162,8 +170,8 @@ module ContentPermissions
     end
 
     def build_submission_result(submission, account)
-      if submission.template
-        template_result = resolve_template(submission.template)
+      if submission.template_id
+        template_result = resolve_template(state_for(account)[:templates][submission.template_id])
 
         Result.new(
           template_permission: template_result.template_permission,

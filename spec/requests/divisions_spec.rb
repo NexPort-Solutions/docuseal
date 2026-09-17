@@ -121,6 +121,51 @@ RSpec.describe 'Divisions' do
   end
 
   describe 'POST /settings/divisions/:id/impersonate' do
+    it 'supports an active account administrator selected through membership and keeps that account selected' do
+      # Arrange
+      division = create(:account)
+      primary_account = create(:account)
+      membership_admin = create(:user, account: primary_account, role: User::ADMIN_ROLE)
+      membership_admin.account_accesses.create!(account: division, role: AccountAccess::ACCOUNT_ADMIN_ROLE)
+      sign_in(platform_admin)
+
+      # Initial Assert
+      expect(division.active_users.find_by(role: User::ADMIN_ROLE)).to be_nil
+      expect(division.support_user).to eq(membership_admin)
+
+      # Act
+      post impersonate_settings_division_path(division)
+
+      # Assert
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("Now supporting #{division.name}.")
+      expect(session[:selected_account_id]).to eq(division.id)
+    end
+
+    it 'selects the lowest-ID active account administrator deterministically' do
+      # Arrange
+      division = create(:account)
+      first_primary_account = create(:account)
+      second_primary_account = create(:account)
+      first_membership_admin = create(:user, account: first_primary_account, role: User::ADMIN_ROLE)
+      second_membership_admin = create(:user, account: second_primary_account, role: User::ADMIN_ROLE)
+      first_membership_admin.account_accesses.create!(account: division, role: AccountAccess::ACCOUNT_ADMIN_ROLE)
+      second_membership_admin.account_accesses.create!(account: division, role: AccountAccess::ACCOUNT_ADMIN_ROLE)
+      sign_in(platform_admin)
+
+      # Initial Assert
+      expect(first_membership_admin.id).to be < second_membership_admin.id
+      expect(division.support_user).to eq(first_membership_admin)
+
+      # Act
+      post impersonate_settings_division_path(division)
+
+      # Assert
+      expect(response).to redirect_to(root_path)
+      expect(session[:impersonated_user_id]).to eq(first_membership_admin.uuid)
+      expect(session[:selected_account_id]).to eq(division.id)
+    end
+
     it 'lets a platform admin support an active division admin' do
       # Arrange
       division = create(:account)
@@ -128,7 +173,7 @@ RSpec.describe 'Divisions' do
       sign_in(platform_admin)
 
       # Initial Assert
-      expect(division.active_users.find_by(role: User::ADMIN_ROLE)).to eq(division_admin)
+      expect(division.support_user).to eq(division_admin)
 
       # Act
       post impersonate_settings_division_path(division)
@@ -152,7 +197,7 @@ RSpec.describe 'Divisions' do
       sign_in(platform_admin)
 
       # Initial Assert
-      expect(division.active_users.find_by(role: User::ADMIN_ROLE)).to be_nil
+      expect(division.support_user).to be_nil
 
       # Act
       post impersonate_settings_division_path(division)
@@ -160,6 +205,67 @@ RSpec.describe 'Divisions' do
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
       expect(flash[:alert]).to eq('This division does not have an active admin to impersonate.')
+    end
+
+    it 'does not treat a legacy global admin role as an account-admin membership' do
+      # Arrange
+      division = create(:account)
+      legacy_admin = create(:user, account: division, role: User::ADMIN_ROLE)
+      legacy_admin.account_access_for(division).update!(role: AccountAccess::VIEWER_ROLE)
+      sign_in(platform_admin)
+
+      # Initial Assert
+      expect(legacy_admin.admin?).to be(true)
+      expect(division.support_user).to be_nil
+
+      # Act
+      post impersonate_settings_division_path(division)
+
+      # Assert
+      expect(response).to redirect_to(settings_divisions_path)
+      expect(flash[:alert]).to eq('This division does not have an active admin to impersonate.')
+    end
+
+    it 'refuses support mode for an archived division even when it has an active membership administrator' do
+      # Arrange
+      division = create(:account, archived_at: Time.current)
+      primary_account = create(:account)
+      membership_admin = create(:user, account: primary_account, role: User::ADMIN_ROLE)
+      membership_admin.account_accesses.create!(account: division, role: AccountAccess::ACCOUNT_ADMIN_ROLE)
+      sign_in(platform_admin)
+
+      # Initial Assert
+      expect(membership_admin.archived_at).to be_nil
+      expect(division.support_user).to be_nil
+
+      # Act
+      post impersonate_settings_division_path(division)
+
+      # Assert
+      expect(response).to redirect_to(settings_divisions_path)
+      expect(flash[:alert]).to eq('This division does not have an active admin to impersonate.')
+    end
+  end
+
+  describe 'POST /admin/accounts/:id/impersonate' do
+    it 'uses the same membership selection and account context as the legacy division path' do
+      # Arrange
+      division = create(:account)
+      primary_account = create(:account)
+      membership_admin = create(:user, account: primary_account, role: User::ADMIN_ROLE)
+      membership_admin.account_accesses.create!(account: division, role: AccountAccess::ACCOUNT_ADMIN_ROLE)
+      sign_in(platform_admin)
+
+      # Initial Assert
+      expect(division.support_user).to eq(membership_admin)
+
+      # Act
+      post impersonate_admin_account_path(division)
+
+      # Assert
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("Now supporting #{division.name}.")
+      expect(session[:selected_account_id]).to eq(division.id)
     end
   end
 end

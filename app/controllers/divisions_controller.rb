@@ -59,10 +59,10 @@ class DivisionsController < ApplicationController
   end
 
   def impersonate
-    admin = @division.active_users.find_by(role: User::ADMIN_ROLE)
+    admin = @division.support_user
     return redirect_to settings_divisions_path, alert: I18n.t('division_does_not_have_an_active_admin') unless admin
 
-    impersonate_user(admin)
+    impersonate_user(admin, account: @division)
     redirect_to root_path, notice: I18n.t('now_supporting_division_name', name: @division.name)
   end
 

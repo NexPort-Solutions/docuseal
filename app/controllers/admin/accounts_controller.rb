@@ -58,10 +58,10 @@ module Admin
     end
 
     def impersonate
-      admin = @account.active_users.find_by(role: User::ADMIN_ROLE)
+      admin = @account.support_user
       return redirect_to admin_accounts_path, alert: I18n.t('division_does_not_have_an_active_admin') unless admin
 
-      impersonate_user(admin)
+      impersonate_user(admin, account: @account)
       redirect_to root_path, notice: I18n.t('now_supporting_division_name', name: @account.name)
     end
 
