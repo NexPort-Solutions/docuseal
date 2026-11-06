@@ -12,14 +12,16 @@ RSpec.describe 'Dashboard Page' do
     it 'shows empty state' do
       visit root_path
 
-      expect(page).to have_css("#templates_create_button[href='#{new_template_path}']")
+      expect(page).to have_css('#templates_create_button', text: 'CREATE')
+      find('#templates_create_button').click
+      expect(page).to have_link('New Template', href: new_template_path)
     end
   end
 
   context 'when there are templates' do
     let!(:authors) { create_list(:user, 5, account:) }
     let!(:templates) { authors.map { |author| create(:template, account:, author:) } }
-    let!(:other_template) { create(:template, account: create(:user).account) }
+    let!(:other_template) { create(:template, account: create(:user).account, name: 'Other account only template') }
 
     before do
       visit root_path
@@ -33,11 +35,12 @@ RSpec.describe 'Dashboard Page' do
 
       expect(page).to have_content('Templates')
       expect(page).to have_no_content(other_template.name)
-      expect(page).to have_link('Create', href: new_template_path)
+      expect(page).to have_css('#templates_create_button', text: 'CREATE')
     end
 
     it 'initializes the template creation process' do
       find('#templates_create_button').click
+      click_link 'New Template', href: new_template_path
 
       within('#modal') do
         fill_in 'template[name]', with: 'New Template'

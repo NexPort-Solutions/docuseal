@@ -23,7 +23,8 @@ RSpec.describe 'Submission Preview' do
     context 'when user is not signed in' do
       context 'when submission is not completed' do
         before do
-          create(:encrypted_config, account:, key: EncryptedConfig::EMAIL_SMTP_KEY, value: '{}')
+          create(:global_encrypted_config, key: GlobalEncryptedConfig::EMAIL_SMTP_KEY,
+                                           value: { 'host' => 'smtp.example.test', 'port' => 587 })
 
           submission.submitters.each { |s| s.update(completed_at: 1.day.ago) }
 

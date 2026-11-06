@@ -77,7 +77,8 @@ RSpec.describe 'App Setup' do
       sign_in(user)
       visit setup_index_path
 
-      expect(page).to have_link('Create', href: new_template_path)
+      expect(page).to have_current_path(root_path, ignore_query: true)
+      expect(page).to have_css('#templates_create_button', text: 'CREATE')
     end
   end
 
