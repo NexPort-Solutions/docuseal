@@ -71,7 +71,8 @@
   "packageManager": "yarn@1.22.22",
   "resolutions": {
     "@babel/runtime": "7.29.2",
-    "ajv": "8.18.0",
+    "ajv-formats/ajv": "8.18.0",
+    "schema-utils/ajv": "8.18.0",
     "follow-redirects": "1.16.0",
     "glob": "10.5.0",
     "js-yaml": "4.1.1",
@@ -82,7 +83,6 @@
     "path-to-regexp": "0.1.13",
     "postcss": "8.5.13",
     "qs": "6.14.2",
-    "semver": "6.3.1",
     "ws": "8.19.0"
   },
   "version": "0.1.0",
