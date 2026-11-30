@@ -8,9 +8,7 @@ class SessionsController < Devise::SessionsController
   def create
     email = sign_in_params[:email].to_s.downcase
     user = User.find_by(email:)
-    force_sso_accounts = user&.accessible_accounts&.select do |account|
-      account.account_configs.find_or_initialize_by(key: AccountConfig::FORCE_SSO_AUTH_KEY).value == true
-    end.to_a
+    force_sso_accounts = forced_sso_accounts_for(user)
 
     if user.present? && !user.platform_admin? && force_sso_accounts.present? &&
        force_sso_accounts.size == user.accessible_accounts.size
@@ -37,6 +35,12 @@ class SessionsController < Devise::SessionsController
   end
 
   private
+
+  def forced_sso_accounts_for(user)
+    user&.accessible_accounts&.select do |account|
+      account.account_configs.find_or_initialize_by(key: AccountConfig::FORCE_SSO_AUTH_KEY).value == true
+    end.to_a
+  end
 
   def after_sign_in_path_for(...)
     if params[:redir].present?

@@ -7,10 +7,14 @@ RSpec.describe 'Admin console' do
   let(:platform_admin) { create(:user, account:, role: User::PLATFORM_ADMIN_ROLE) }
   let(:account_admin) { create(:user, account:) }
   let!(:listed_user) { create(:user, account:, first_name: 'Casey', last_name: 'Jones', email: 'casey@example.com') }
-  let!(:active_membership) { create(:account_access, user: listed_user, account: second_account, role: AccountAccess::VIEWER_ROLE) }
-  let!(:archived_membership) { create(:account_access, user: listed_user, account: archived_account, role: AccountAccess::CONTRIBUTOR_ROLE) }
   let!(:archived_user) do
-    create(:user, account:, first_name: 'Archived', last_name: 'Member', email: 'archived@example.com', archived_at: Time.current)
+    create(:user, account:, first_name: 'Archived', last_name: 'Member', email: 'archived@example.com',
+                  archived_at: Time.current)
+  end
+
+  before do
+    create(:account_access, user: listed_user, account: second_account, role: AccountAccess::VIEWER_ROLE)
+    create(:account_access, user: listed_user, account: archived_account, role: AccountAccess::CONTRIBUTOR_ROLE)
   end
 
   describe 'GET /admin' do
@@ -73,6 +77,28 @@ RSpec.describe 'Admin console' do
   end
 
   describe 'PATCH /admin/users/:id' do
+    it 'lets a platform admin promote another user' do
+      # Arrange
+      sign_in(platform_admin)
+
+      # Initial Assert
+      expect(listed_user).not_to be_platform_admin
+
+      # Act
+      patch admin_user_path(listed_user), params: {
+        user: {
+          role: User::PLATFORM_ADMIN_ROLE,
+          memberships: {
+            account.id => { selected: '1', role: AccountAccess::ACCOUNT_ADMIN_ROLE }
+          }
+        }
+      }
+
+      # Assert
+      expect(response).to redirect_to(admin_users_path)
+      expect(listed_user.reload).to be_platform_admin
+    end
+
     it 'blocks platform admins from archiving themselves' do
       # Arrange
       sign_in(platform_admin)
@@ -110,7 +136,7 @@ RSpec.describe 'Admin console' do
       # Assert
       expect(response).to have_http_status(:ok)
 
-      document = Nokogiri::HTML.parse(response.body)
+      document = response.parsed_body
       headers = document.css('table thead th').map { |header| header.text.strip }
       membership_link = document.at_css("a[href='#{memberships_admin_user_path(listed_user)}']")
 
@@ -130,7 +156,9 @@ RSpec.describe 'Admin console' do
       sign_in(platform_admin)
 
       # Initial Assert
-      expect(listed_user.active_account_accesses.map { |membership| membership.account.branded_name }).to contain_exactly('Northwind', 'Tailspin')
+      expect(listed_user.active_account_accesses.map do |membership|
+        membership.account.branded_name
+      end).to contain_exactly('Northwind', 'Tailspin')
       expect(listed_user.account_accesses.find_by(account: archived_account)).to be_present
 
       # Act

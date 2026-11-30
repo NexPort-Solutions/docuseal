@@ -34,7 +34,6 @@ module Api
       render json: Submitters::SerializeForApi.call(@submitter, with_template: true, with_events: true, params:)
     end
 
-    # rubocop:disable Metrics/MethodLength
     def update
       if params[:send_sms].in?(['true', true, '1']) || params.dig(:submitter, :send_sms).in?(['true', true, '1'])
         return render json: { error: I18n.t('sms_delivery_is_not_enabled_for_this_deployment') },
@@ -59,18 +58,7 @@ module Api
 
       assign_submitter_attrs(@submitter, normalized_params)
 
-      ApplicationRecord.transaction do
-        Submissions::NormalizeParamUtils.save_default_value_attachments!(new_attachments, [@submitter])
-
-        @submitter.save!
-
-        @submitter.submission.save!
-
-        if @submitter.completed_at?
-          Submitters::SubmitValues.maybe_invite_via_field(@submitter, request)
-          SubmissionEvents.create_with_tracking_data(@submitter, 'api_complete_form', request)
-        end
-      end
+      save_submitter_with_attachments!(new_attachments)
 
       if @submitter.completed_at?
         ProcessSubmitterCompletionJob.perform_async('submitter_id' => @submitter.id)
@@ -87,7 +75,6 @@ module Api
 
       render json: { error: e.message }, status: :unprocessable_content
     end
-    # rubocop:enable Metrics/MethodLength
 
     def submitter_params
       submitter_params = params.key?(:submitter) ? params.require(:submitter) : params
@@ -103,6 +90,21 @@ module Api
     end
 
     private
+
+    def save_submitter_with_attachments!(new_attachments)
+      ApplicationRecord.transaction do
+        Submissions::NormalizeParamUtils.save_default_value_attachments!(new_attachments, [@submitter])
+
+        @submitter.save!
+
+        @submitter.submission.save!
+
+        if @submitter.completed_at?
+          Submitters::SubmitValues.maybe_invite_via_field(@submitter, request)
+          SubmissionEvents.create_with_tracking_data(@submitter, 'api_complete_form', request)
+        end
+      end
+    end
 
     def maybe_filder_by_completed_at(submitters, params)
       if params[:completed_after].present?

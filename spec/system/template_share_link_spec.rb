@@ -33,7 +33,7 @@ RSpec.describe 'Template Share Link' do
       end
 
       wait_for_shared_link(template, true)
-      expect(template.shared_link).to eq(true)
+      expect(template.shared_link).to be(true)
     end
 
     it 'makes the template shareable on toggle' do
@@ -44,7 +44,7 @@ RSpec.describe 'Template Share Link' do
       end
 
       wait_for_shared_link(template, true)
-      expect(template.shared_link).to eq(true)
+      expect(template.shared_link).to be(true)
     end
   end
 
@@ -62,7 +62,7 @@ RSpec.describe 'Template Share Link' do
       end
 
       wait_for_shared_link(template, false)
-      expect(template.shared_link).to eq(false)
+      expect(template.shared_link).to be(false)
     end
   end
 end

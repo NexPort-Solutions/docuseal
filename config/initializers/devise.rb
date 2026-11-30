@@ -42,8 +42,8 @@ Devise.setup do |config|
 
   if ENV['GOOGLE_OAUTH_CLIENT_ID'].present? && ENV['GOOGLE_OAUTH_CLIENT_SECRET'].present?
     config.omniauth :google_oauth2,
-                    ENV['GOOGLE_OAUTH_CLIENT_ID'],
-                    ENV['GOOGLE_OAUTH_CLIENT_SECRET'],
+                    ENV.fetch('GOOGLE_OAUTH_CLIENT_ID', nil),
+                    ENV.fetch('GOOGLE_OAUTH_CLIENT_SECRET', nil),
                     name: :google_oauth2,
                     scope: 'openid,email,profile',
                     prompt: 'select_account',

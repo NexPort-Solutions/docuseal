@@ -15,7 +15,8 @@ RSpec.describe BackfillGlobalConfigs do
   it 'skips undecryptable encrypted configs while backfilling readable values' do
     create(:account_config, account:, key: AccountConfig::ENABLE_MCP_KEY, value: true)
     create(:encrypted_config, account:, key: GlobalEncryptedConfig::APP_URL_KEY, value: 'https://docuseal.nexportsolutions.com')
-    broken_config = create(:encrypted_config, account:, key: GlobalEncryptedConfig::EMAIL_SMTP_KEY, value: { address: 'smtp.example.com' })
+    broken_config = create(:encrypted_config, account:, key: GlobalEncryptedConfig::EMAIL_SMTP_KEY,
+                                              value: { address: 'smtp.example.com' })
 
     relation = EncryptedConfig.order(:account_id)
 
@@ -32,7 +33,7 @@ RSpec.describe BackfillGlobalConfigs do
 
     expect { migration.up }.not_to raise_error
 
-    expect(GlobalConfig.find_by(key: GlobalConfig::ENABLE_MCP_KEY)&.value).to eq(true)
+    expect(GlobalConfig.find_by(key: GlobalConfig::ENABLE_MCP_KEY)&.value).to be(true)
     expect(GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::APP_URL_KEY)&.value).to eq('https://docuseal.nexportsolutions.com')
     expect(GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::EMAIL_SMTP_KEY)).to be_nil
   end

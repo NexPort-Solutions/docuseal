@@ -7,7 +7,11 @@ class AccountSelectionsController < ApplicationController
     account = accessible_accounts.find(params[:account_id])
 
     if account.force_sso_auth? && !current_user.platform_admin? && !session[:google_sso_authenticated]
-      return redirect_to user_google_oauth2_omniauth_authorize_path(account_id: account.id, login_hint: current_user.email),
+      authorization_path = user_google_oauth2_omniauth_authorize_path(
+        account_id: account.id, login_hint: current_user.email
+      )
+
+      return redirect_to authorization_path,
                          alert: I18n.t('sign_in_with_google_workspace_for_your_division')
     end
 

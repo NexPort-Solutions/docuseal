@@ -21,7 +21,7 @@ RSpec.describe 'Sessions' do
 
       # Assert
       expect(response).to redirect_to(user_google_oauth2_omniauth_authorize_path(account_id: account.id,
-                                                                                login_hint: user.email))
+                                                                                 login_hint: user.email))
     end
   end
 
@@ -154,7 +154,7 @@ RSpec.describe 'Sessions' do
 
       # Assert
       expect(response).to redirect_to(user_google_oauth2_omniauth_authorize_path(account_id: secure_account.id,
-                                                                                login_hint: user.email))
+                                                                                 login_hint: user.email))
     end
 
     it 'rejects linking when the Google email differs from the signed in profile email' do
@@ -175,7 +175,8 @@ RSpec.describe 'Sessions' do
     it 'rejects linking when the Google identity is already linked to another user' do
       # Arrange
       sign_in(user)
-      create(:user, account: create(:account), email: 'other@example.com', provider: 'google_oauth2', uid: 'google-uid-123')
+      create(:user, account: create(:account), email: 'other@example.com', provider: 'google_oauth2',
+                    uid: 'google-uid-123')
 
       # Act
       post user_google_oauth2_omniauth_callback_path
@@ -203,7 +204,7 @@ RSpec.describe 'Sessions' do
       expect(response.body).to include('Allowed viewer emails')
       expect(response.body).to include('Allowed contributor emails')
       expect(response.body).not_to include('Auto-provision matched admins')
-     end
+    end
   end
 
   describe 'GET /sign_in' do

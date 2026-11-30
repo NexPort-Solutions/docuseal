@@ -46,7 +46,9 @@ class ContentAccessesController < ApplicationController
 
     raise ActionController::RoutingError, 'Not Found' unless klass.in?([Template, TemplateFolder])
 
-    current_account.public_send(klass == Template ? :templates : :template_folders).find(content_access_params[:securable_id])
+    records = klass == Template ? current_account.templates : current_account.template_folders
+
+    records.find(content_access_params[:securable_id])
   end
 
   def content_access_redirect_path(securable)
@@ -64,8 +66,12 @@ class ContentAccessesController < ApplicationController
     params.require(:content_access)
           .permit(:user_id, :securable_type, :securable_id, :template_permission, :submission_permission)
           .tap do |attrs|
-      attrs[:template_permission] = ContentAccess::INHERIT_PERMISSION unless attrs[:template_permission].in?(ContentAccess::TEMPLATE_PERMISSIONS)
-      attrs[:submission_permission] = ContentAccess::INHERIT_PERMISSION unless attrs[:submission_permission].in?(ContentAccess::SUBMISSION_PERMISSIONS)
+            unless attrs[:template_permission].in?(ContentAccess::TEMPLATE_PERMISSIONS)
+              attrs[:template_permission] = ContentAccess::INHERIT_PERMISSION
+            end
+            unless attrs[:submission_permission].in?(ContentAccess::SUBMISSION_PERMISSIONS)
+              attrs[:submission_permission] = ContentAccess::INHERIT_PERMISSION
+            end
     end
   end
 end

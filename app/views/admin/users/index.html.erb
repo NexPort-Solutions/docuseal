@@ -43,12 +43,12 @@
                 <% unless user == current_user %>
                   <% if user.archived_at? %>
                     <%= button_to admin_user_path(user), method: :patch, params: { user: { archived_at: nil } }, class: 'btn btn-outline btn-xs', title: t('unarchive'),
-                                  form: { data: { turbo: false }, onsubmit: "return confirm('#{j t('are_you_sure_')}')" } do %>
+                                                         form: { data: { turbo: false }, onsubmit: "return confirm('#{j t('are_you_sure_')}')" } do %>
                       <%= t('unarchive') %>
                     <% end %>
                   <% else %>
                     <%= button_to admin_user_path(user), method: :delete, class: 'btn btn-outline btn-error btn-xs', title: t('archive'),
-                                  form: { data: { turbo: false }, onsubmit: "return confirm('#{j t('are_you_sure_')}')" } do %>
+                                                         form: { data: { turbo: false }, onsubmit: "return confirm('#{j t('are_you_sure_')}')" } do %>
                       <%= t('archive') %>
                     <% end %>
                   <% end %>

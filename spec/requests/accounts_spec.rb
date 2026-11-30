@@ -79,7 +79,8 @@ RSpec.describe 'Accounts' do
       patch settings_account_path, params: { home_page_content: 'Custom account home copy' }
 
       expect(response).to redirect_to(settings_account_path)
-      expect(account.account_configs.find_by(key: AccountConfig::HOME_PAGE_CONTENT_KEY)&.value).to eq('Custom account home copy')
+      home_content = account.account_configs.find_by!(key: AccountConfig::HOME_PAGE_CONTENT_KEY)
+      expect(home_content.value).to eq('Custom account home copy')
     end
   end
 

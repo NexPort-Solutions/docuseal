@@ -35,7 +35,8 @@ class ProfileController < ApplicationController
 
   def unlink_google
     if current_user.force_sso_membership_accounts.any?
-      redirect_to profile_path, alert: 'Google Workspace cannot be unlinked while you still belong to a force-SSO account.'
+      redirect_to profile_path,
+                  alert: 'Google Workspace cannot be unlinked while you still belong to a force-SSO account.'
       return
     end
 

@@ -53,8 +53,14 @@ RSpec.describe 'Template submissions' do
       expect(submissions.flat_map(&:submitters).map(&:email)).to match_array(
         %w[john.doe@example.com jane.doe@example.com]
       )
-      expect(submissions.map { |submission| submission.template_fields.find { |field| field['name'] == 'First Name' }['default_value'] }).to match_array(%w[John Jane])
-      expect(submissions.flat_map(&:submitters).map { |submitter| submitter.preferences['send_email'] }).to all(be(true))
+      expect(submissions.map do |submission|
+        submission.template_fields.find do |field|
+          field['name'] == 'First Name'
+        end['default_value']
+      end).to match_array(%w[John Jane])
+      expect(submissions.flat_map(&:submitters).map do |submitter|
+        submitter.preferences['send_email']
+      end).to all(be(true))
     end
   end
 end

@@ -64,9 +64,10 @@ RSpec.describe 'Settings home' do
 
       # Assert
       chooser_document = Nokogiri::HTML(response.body)
+      redirect_input = "input[name='redirect_to'][value='#{settings_account_path}']"
       chooser_actions = chooser_document.css("form[action^='/accounts/']")
-                                       .select { |form| form.at_css("input[name='redirect_to'][value='#{settings_account_path}']") }
-                                       .map { |form| form['action'] }
+                                        .select { |form| form.at_css(redirect_input) }
+                                        .pluck('action')
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Admin')

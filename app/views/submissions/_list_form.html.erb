@@ -5,14 +5,13 @@
        name: template.name,
        submitters: submitters.map { |item| item.slice('uuid', 'name') },
        fields: template.fields.select { |field| submitter_uuids.include?(field['submitter_uuid']) }
-                             .map { |field| field.slice('submitter_uuid', 'name', 'type') }
+                       .map { |field| field.slice('submitter_uuid', 'name', 'type') }
      } %>
 
   <import-list
     data-template="<%= json_escape(import_list_template.to_json) %>"
     data-multitenant="<%= Docuseal.multitenant? %>"
-    data-i18n="<%= json_escape(t('import_list').to_json) %>"
-  ></import-list>
+    data-i18n="<%= json_escape(t('import_list').to_json) %>"></import-list>
 
   <div id="list_form_buttons" class="hidden space-y-4">
     <div>

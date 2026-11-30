@@ -53,13 +53,13 @@ class AccountsController < ApplicationController
   end
 
   def account_params
-    return {} unless params[:account].present?
+    return {} if params[:account].blank?
 
     params.require(:account).permit(:name, :timezone, :locale)
   end
 
   def branding_params
-    return nil unless params[:branding].present?
+    return nil if params[:branding].blank?
 
     params.require(:branding).permit(:display_name, :support_email, :sender_name, :default_reply_to,
                                      :primary_color, :secondary_color).to_h.compact_blank
@@ -88,7 +88,7 @@ class AccountsController < ApplicationController
   end
 
   def attach_logo!
-    return unless params.dig(:branding, :logo).present?
+    return if params.dig(:branding, :logo).blank?
 
     current_account.logo.attach(params.dig(:branding, :logo))
   end

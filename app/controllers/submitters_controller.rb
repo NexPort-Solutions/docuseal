@@ -27,16 +27,7 @@ class SubmittersController < ApplicationController
                            alert: I18n.t('at_least_one_field_must_be_filled')
     end
 
-    if params[:is_custom_message] != '1'
-      params.delete(:subject)
-      params.delete(:body)
-    end
-
-    submitter_preferences = Submitters.normalize_preferences(@submitter.account, current_user, params)
-
-    if submitter_preferences.key?('email_message_uuid')
-      @submitter.preferences['email_message_uuid'] = submitter_preferences['email_message_uuid']
-    end
+    apply_message_preferences
 
     assign_submitter_attrs(@submitter, submitter_params)
 
@@ -53,17 +44,30 @@ class SubmittersController < ApplicationController
 
   private
 
-  def maybe_resend_email(submitter, params)
-    if params[:send_email] == '1' && submitter.email.present?
-      is_sent_recently = Docuseal.multitenant? &&
-                         EmailEvent.exists?(email: submitter.email,
-                                            tag: 'submitter_invitation',
-                                            emailable: submitter,
-                                            event_type: 'send',
-                                            created_at: 4.hours.ago..Time.current)
-
-      SendSubmitterInvitationEmailJob.perform_async('submitter_id' => submitter.id) unless is_sent_recently
+  def apply_message_preferences
+    if params[:is_custom_message] != '1'
+      params.delete(:subject)
+      params.delete(:body)
     end
+
+    submitter_preferences = Submitters.normalize_preferences(@submitter.account, current_user, params)
+
+    return unless submitter_preferences.key?('email_message_uuid')
+
+    @submitter.preferences['email_message_uuid'] = submitter_preferences['email_message_uuid']
+  end
+
+  def maybe_resend_email(submitter, params)
+    return unless params[:send_email] == '1' && submitter.email.present?
+
+    is_sent_recently = Docuseal.multitenant? &&
+                       EmailEvent.exists?(email: submitter.email,
+                                          tag: 'submitter_invitation',
+                                          emailable: submitter,
+                                          event_type: 'send',
+                                          created_at: 4.hours.ago..Time.current)
+
+    SendSubmitterInvitationEmailJob.perform_async('submitter_id' => submitter.id) unless is_sent_recently
   end
 
   def assign_submitter_attrs(submitter, attrs)

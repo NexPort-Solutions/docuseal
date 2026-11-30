@@ -39,7 +39,6 @@ class BackfillGlobalConfigs < ActiveRecord::Migration[8.0]
   def read_encrypted_value(encrypted_config)
     encrypted_config.value
   rescue OpenSSL::Cipher::CipherError,
-         OpenSSL::Cipher::AuthTagError,
          ActiveRecord::Encryption::Errors::Decryption,
          ActiveSupport::MessageEncryptor::InvalidMessage,
          JSON::ParserError => e

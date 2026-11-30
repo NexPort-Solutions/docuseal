@@ -22,15 +22,7 @@ class TemplatesCloneController < ApplicationController
         current_account
       end
 
-    folder_resolution =
-      if params[:folder_name].present?
-        TemplateFolders.resolve_by_name(destination_account, params[:folder_name])
-      elsif destination_account == current_account
-        TemplateFolders::Resolution.new(folder: @base_template.folder, authorization_folder: @base_template.folder, requires_creation: false)
-      else
-        default_folder = destination_account.default_template_folder
-        TemplateFolders::Resolution.new(folder: default_folder, authorization_folder: default_folder, requires_creation: false)
-      end
+    folder_resolution = resolve_folder(destination_account)
 
     raise CanCan::AccessDenied unless can_archive_template?(@base_template)
     raise CanCan::AccessDenied unless can_create_template_in_folder?(folder_resolution.authorization_folder)
@@ -42,12 +34,7 @@ class TemplatesCloneController < ApplicationController
                                                       folder: target_folder,
                                                       destination_account:)
 
-    if destination_account != current_account
-      @template.account_id = destination_account.id
-      @template.author = true_user if true_user.account_id == @template.account_id
-    else
-      @template.account = current_account
-    end
+    assign_destination_account(destination_account)
 
     Templates.maybe_assign_access(@template)
 
@@ -65,6 +52,28 @@ class TemplatesCloneController < ApplicationController
   end
 
   private
+
+  def assign_destination_account(destination_account)
+    if destination_account == current_account
+      @template.account = current_account
+    else
+      @template.account_id = destination_account.id
+      @template.author = true_user if true_user.account_id == @template.account_id
+    end
+  end
+
+  def resolve_folder(destination_account)
+    if params[:folder_name].present?
+      TemplateFolders.resolve_by_name(destination_account, params[:folder_name])
+    elsif destination_account == current_account
+      TemplateFolders::Resolution.new(folder: @base_template.folder, authorization_folder: @base_template.folder,
+                                      requires_creation: false)
+    else
+      default_folder = destination_account.default_template_folder
+      TemplateFolders::Resolution.new(folder: default_folder, authorization_folder: default_folder,
+                                      requires_creation: false)
+    end
+  end
 
   def maybe_redirect_to_template(template)
     if template.account == current_account

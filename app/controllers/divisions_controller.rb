@@ -13,6 +13,8 @@ class DivisionsController < ApplicationController
     @division = Account.new(locale: 'en-US', timezone: 'UTC')
   end
 
+  def edit; end
+
   def create
     @division = Account.new(division_params)
 
@@ -33,8 +35,6 @@ class DivisionsController < ApplicationController
   rescue ActiveRecord::RecordInvalid
     render :new, status: :unprocessable_content
   end
-
-  def edit; end
 
   def update
     ApplicationRecord.transaction do
@@ -69,7 +69,10 @@ class DivisionsController < ApplicationController
   private
 
   def authorize_platform_admin!
-    redirect_to root_path, alert: I18n.t('you_are_not_authorized_to_manage_divisions') unless current_user&.platform_admin?
+    return if current_user&.platform_admin?
+
+    redirect_to root_path,
+                alert: I18n.t('you_are_not_authorized_to_manage_divisions')
   end
 
   def load_division
@@ -85,7 +88,7 @@ class DivisionsController < ApplicationController
   end
 
   def branding_params
-    return {} unless params[:branding].present?
+    return {} if params[:branding].blank?
 
     params.require(:branding).permit(:display_name, :support_email, :sender_name, :default_reply_to,
                                      :primary_color, :secondary_color).to_h.compact_blank
@@ -98,7 +101,7 @@ class DivisionsController < ApplicationController
   end
 
   def attach_logo(account)
-    return unless params.dig(:branding, :logo).present?
+    return if params.dig(:branding, :logo).blank?
 
     account.logo.attach(params.dig(:branding, :logo))
   end

@@ -25,7 +25,10 @@ class Account < ApplicationRecord
   has_many :users, dependent: :destroy
   has_many :account_accesses, dependent: :destroy
   has_many :members, through: :account_accesses, source: :user
-  has_many :account_admin_accesses, -> { account_admins }, class_name: 'AccountAccess', inverse_of: :account
+  # The owning account_accesses association handles deletion.
+  has_many :account_admin_accesses, lambda {
+    account_admins
+  }, dependent: nil, class_name: 'AccountAccess', inverse_of: :account
   has_many :account_admins, through: :account_admin_accesses, source: :user
   has_many :encrypted_configs, dependent: :destroy
   has_many :account_configs, dependent: :destroy
@@ -141,30 +144,30 @@ class Account < ApplicationRecord
 
   def google_oidc_hosted_domains
     Array(google_oidc_settings['hosted_domains']).flat_map { |value| value.to_s.split(/[\s,;]+/) }
-                                                  .map(&:downcase)
-                                                  .reject(&:blank?)
-                                                  .uniq
+                                                 .map(&:downcase)
+                                                 .compact_blank
+                                                 .uniq
   end
 
   def google_oidc_allowed_viewer_emails
     Array(google_oidc_settings['allowed_viewer_emails']).flat_map { |value| value.to_s.split(/[\s,;]+/) }
                                                         .map(&:downcase)
-                                                        .reject(&:blank?)
+                                                        .compact_blank
                                                         .uniq
   end
 
   def google_oidc_allowed_contributor_emails
     Array(google_oidc_settings['allowed_contributor_emails']).flat_map { |value| value.to_s.split(/[\s,;]+/) }
                                                              .map(&:downcase)
-                                                             .reject(&:blank?)
+                                                             .compact_blank
                                                              .uniq
   end
 
   def google_oidc_allowed_admin_emails
     Array(google_oidc_settings['allowed_admin_emails']).flat_map { |value| value.to_s.split(/[\s,;]+/) }
-                                                        .map(&:downcase)
-                                                        .reject(&:blank?)
-                                                        .uniq
+                                                       .map(&:downcase)
+                                                       .compact_blank
+                                                       .uniq
   end
 
   def testing?

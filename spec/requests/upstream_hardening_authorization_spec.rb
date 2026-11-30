@@ -57,7 +57,7 @@ RSpec.describe 'Upstream hardening authorization' do
       expect(response).to have_http_status(:too_many_requests)
       expect(URI.parse(response.headers['Location']).path).to eq(profile_path)
       expect(RateLimit).to have_received(:call).with("mfa-setup-otp-#{user.id}", limit: 5, ttl: 5.minutes,
-                                                                              enabled: true)
+                                                                                 enabled: true)
       expect(user.reload.otp_required_for_login).to be(false)
     end
   end
@@ -205,7 +205,8 @@ RSpec.describe 'Upstream hardening authorization' do
     it 'accepts a normal image upload for a signature' do
       # Arrange
       user = create(:user)
-      signature = Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/sample-image.png').to_s, 'image/png', true)
+      signature = Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/sample-image.png').to_s, 'image/png',
+                                               true)
       sign_in(user)
 
       # Initial Assert

@@ -4,7 +4,7 @@ module Abilities
   module TemplateConditions
     module_function
 
-    def collection(user, account:, ability: nil)
+    def collection(_user, account:, ability: nil)
       templates = Template.where(account_id: account.id)
 
       return templates unless account.testing?
@@ -16,7 +16,7 @@ module Abilities
       Template.where(Template.arel_table[:id].in(templates.select(:id).arel.union(:all, shared_ids.arel)))
     end
 
-    def entity(template, user:, account:, ability: nil)
+    def entity(template, account:, ability: nil)
       return true if template.account_id.blank?
       return true if template.account_id == account.id
       return false unless account.linked_account_account

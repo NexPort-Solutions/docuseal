@@ -3,7 +3,8 @@
 require 'rails_helper'
 require 'yaml'
 
-RSpec.describe 'Self-hosted OSS surfaces' do
+# The contract spans views, JavaScript, and locale files.
+RSpec.describe 'Self-hosted OSS surfaces' do # rubocop:disable RSpec/DescribeClass
   it 'does not route core admin and signer surfaces to DocuSeal cloud CTAs' do
     # Arrange
     target_files = [
@@ -81,24 +82,22 @@ RSpec.describe 'Self-hosted OSS surfaces' do
     locale_data.each do |locale, strings|
       next unless strings.is_a?(Hash)
 
-      if strings.key?('by_creating_an_account_you_agree_to_our_html')
-        expect(strings.fetch('by_creating_an_account_you_agree_to_our_html')).not_to include('docuseal.com/'),
-          "#{locale} legal copy still links to DocuSeal cloud"
+      cloud_references = {
+        'by_creating_an_account_you_agree_to_our_html' => 'docuseal.com/',
+        'click_here_to_learn_more_about_user_roles_and_permissions_html' => 'docuseal.com/',
+        'your_email_could_not_be_reached_this_may_happen_if_there_was_a_typo_in_your_address_' \
+        'or_if_your_mailbox_is_not_available_please_contact_support_email_to_log_in' => 'support@docuseal.com'
+      }
+
+      cloud_references.each do |key, domain|
+        next unless strings.key?(key)
+
+        expect(strings.fetch(key)).not_to include(domain), "#{locale} #{key} still references #{domain}"
       end
 
-      if strings.key?('click_here_to_learn_more_about_user_roles_and_permissions_html')
-        expect(strings.fetch('click_here_to_learn_more_about_user_roles_and_permissions_html')).not_to include('docuseal.com/'),
-          "#{locale} roles help still links to DocuSeal cloud"
-      end
-
-      if strings.key?('your_email_could_not_be_reached_this_may_happen_if_there_was_a_typo_in_your_address_or_if_your_mailbox_is_not_available_please_contact_support_email_to_log_in')
-        expect(strings.fetch('your_email_could_not_be_reached_this_may_happen_if_there_was_a_typo_in_your_address_or_if_your_mailbox_is_not_available_please_contact_support_email_to_log_in')).not_to include('support@docuseal.com'),
-          "#{locale} unreachable-email copy still references support@docuseal.com"
-      end
-
-      if strings.dig('app_tour', 'support_description').present?
-        expect(strings.dig('app_tour', 'support_description')).not_to include('support@docuseal.com'),
-          "#{locale} app tour support copy still references support@docuseal.com"
+      tour_support = strings.dig('app_tour', 'support_description')
+      if tour_support.present?
+        expect(tour_support).not_to include('support@docuseal.com'), "#{locale} app tour still uses DocuSeal support"
       end
     end
   end

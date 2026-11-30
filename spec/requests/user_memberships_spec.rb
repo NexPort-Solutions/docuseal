@@ -106,7 +106,7 @@ RSpec.describe 'User memberships' do
       user = User.find_by!(email: 'morgan.lee@example.com')
       expect(user.account_access_for(account)&.role).to eq(AccountAccess::ACCOUNT_ADMIN_ROLE)
       expect(user.account_access_for(other_account)&.role).to eq(AccountAccess::VIEWER_ROLE)
-      expect(user.accessible_accounts).to match_array([account, other_account])
+      expect(user.accessible_accounts).to contain_exactly(account, other_account)
     end
 
     it 'rejects account admins from creating users in account settings' do

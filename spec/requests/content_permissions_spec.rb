@@ -8,7 +8,9 @@ RSpec.describe 'Content permissions' do
   let(:default_folder) { account.default_template_folder }
   let!(:folder) { create(:template_folder, account:, author: admin_user, name: 'Protected Folder') }
   let!(:template) { create(:template, account:, author: admin_user, folder:, name: 'Protected Template') }
-  let!(:submission) { create(:submission, template:, account:, created_by_user: admin_user, name: 'Protected Submission') }
+  let!(:submission) do
+    create(:submission, template:, account:, created_by_user: admin_user, name: 'Protected Submission')
+  end
 
   before do
     viewer_user.account_access_for(account).update!(role: AccountAccess::VIEWER_ROLE)

@@ -37,7 +37,7 @@
                 <% end %>
                 <% if member != current_user %>
                   <%= button_to member_path(member), method: :delete, class: 'btn btn-outline btn-error btn-xs', title: t('remove'),
-                                form: { data: { turbo: false }, onsubmit: "return confirm('#{j t('are_you_sure_')}')" } do %>
+                                                     form: { data: { turbo: false }, onsubmit: "return confirm('#{j t('are_you_sure_')}')" } do %>
                     <%= t('remove') %>
                   <% end %>
                 <% end %>

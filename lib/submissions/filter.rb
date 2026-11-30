@@ -21,7 +21,7 @@ module Submissions
 
     module_function
 
-    def call(submissions, current_user, current_account, params)
+    def call(submissions, _current_user, current_account, params)
       filters = normalize_filter_params(params, current_account)
 
       submissions = filter_by_author(submissions, filters, current_account)

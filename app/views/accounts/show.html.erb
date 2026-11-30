@@ -5,8 +5,8 @@
       <%= t('account') %>
     </h1>
     <%= form_for '', url: settings_account_path, method: :patch,
-                 data: { turbo: false },
-                 html: { autocomplete: 'off', class: 'space-y-4' } do |f| %>
+                     data: { turbo: false },
+                     html: { autocomplete: 'off', class: 'space-y-4' } do |f| %>
       <%= fields_for current_account do |ff| %>
         <div class="form-control">
           <%= ff.label :name, t('company_name'), class: 'label' %>
@@ -50,27 +50,27 @@
             <div class="grid md:grid-cols-2 gap-4">
               <div class="form-control">
                 <%= ff.label :display_name, t('display_name'), class: 'label' %>
-                <%= text_field_tag 'branding[display_name]', branding['display_name'], class: 'base-input' %>
+                <%= text_field_tag 'branding[display_name]', branding['display_name'], class: 'base-input', autocomplete: 'off' %>
               </div>
               <div class="form-control">
                 <%= ff.label :sender_name, t('sender_name'), class: 'label' %>
-                <%= text_field_tag 'branding[sender_name]', branding['sender_name'], class: 'base-input' %>
+                <%= text_field_tag 'branding[sender_name]', branding['sender_name'], class: 'base-input', autocomplete: 'off' %>
               </div>
               <div class="form-control">
                 <%= ff.label :support_email, t('support_email'), class: 'label' %>
-                <%= email_field_tag 'branding[support_email]', branding['support_email'], class: 'base-input' %>
+                <%= email_field_tag 'branding[support_email]', branding['support_email'], class: 'base-input', autocomplete: 'off' %>
               </div>
               <div class="form-control">
                 <%= ff.label :default_reply_to, t('reply_to'), class: 'label' %>
-                <%= email_field_tag 'branding[default_reply_to]', branding['default_reply_to'], class: 'base-input' %>
+                <%= email_field_tag 'branding[default_reply_to]', branding['default_reply_to'], class: 'base-input', autocomplete: 'off' %>
               </div>
               <div class="form-control">
                 <%= ff.label :primary_color, t('primary_color'), class: 'label' %>
-                <%= text_field_tag 'branding[primary_color]', branding['primary_color'], class: 'base-input', placeholder: '#e97a42' %>
+                <%= text_field_tag 'branding[primary_color]', branding['primary_color'], class: 'base-input', autocomplete: 'off', placeholder: '#e97a42' %>
               </div>
               <div class="form-control">
                 <%= ff.label :secondary_color, t('secondary_color'), class: 'label' %>
-                <%= text_field_tag 'branding[secondary_color]', branding['secondary_color'], class: 'base-input', placeholder: '#faf7f5' %>
+                <%= text_field_tag 'branding[secondary_color]', branding['secondary_color'], class: 'base-input', autocomplete: 'off', placeholder: '#faf7f5' %>
               </div>
             </div>
             <div class="form-control">

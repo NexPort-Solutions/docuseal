@@ -83,7 +83,7 @@ RSpec.describe Account do
                'hosted_domains' => 'Example.com; example.org  EXAMPLE.NET',
                'allowed_viewer_emails' => 'Viewer@Example.com, auditor@example.org',
                'allowed_contributor_emails' => 'Editor@Example.com;writer@example.org',
-               'allowed_admin_emails' => 'Admin@Example.com, owner@example.org;ADMIN@example.com',
+               'allowed_admin_emails' => 'Admin@Example.com, owner@example.org;ADMIN@example.com'
              })
 
       # Initial Assert
@@ -92,7 +92,8 @@ RSpec.describe Account do
       # Act / Assert
       expect(account.google_oidc_hosted_domains).to contain_exactly('example.com', 'example.org', 'example.net')
       expect(account.google_oidc_allowed_viewer_emails).to contain_exactly('viewer@example.com', 'auditor@example.org')
-      expect(account.google_oidc_allowed_contributor_emails).to contain_exactly('editor@example.com', 'writer@example.org')
+      expect(account.google_oidc_allowed_contributor_emails).to contain_exactly('editor@example.com',
+                                                                                'writer@example.org')
       expect(account.google_oidc_allowed_admin_emails).to contain_exactly('admin@example.com', 'owner@example.org')
       expect(account.google_oidc_role_for('admin@example.com')).to eq(AccountAccess::ACCOUNT_ADMIN_ROLE)
       expect(account.google_oidc_role_for('editor@example.com')).to eq(AccountAccess::CONTRIBUTOR_ROLE)

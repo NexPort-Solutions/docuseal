@@ -20,7 +20,9 @@ module Users
       if result.success?
         session[:google_sso_authenticated] = true
         session[:selected_account_id] = hinted_account_id if hinted_account_id.present? &&
-                                                       result.user.can_access_account?(Account.find_by(id: hinted_account_id))
+                                                             result.user.can_access_account?(
+                                                               Account.find_by(id: hinted_account_id)
+                                                             )
         sign_in(result.user)
         redirect_to after_sign_in_path_for(result.user), notice: I18n.t('successfully_signed_in_with_google')
       else

@@ -2,7 +2,7 @@
 
 module PersistedSecretsGuard
   REQUIRED_KEYS = %w[SECRET_KEY_BASE ENCRYPTION_SECRET].freeze
-  KEY_VAULT_REFERENCE_PREFIX = '@Microsoft.KeyVault('.freeze
+  KEY_VAULT_REFERENCE_PREFIX = '@Microsoft.KeyVault('
 
   module_function
 

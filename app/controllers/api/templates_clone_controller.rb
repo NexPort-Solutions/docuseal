@@ -7,16 +7,14 @@ module Api
     def create
       raise CanCan::AccessDenied unless can_archive_template?(@template)
 
-      ActiveRecord::Associations::Preloader.new(
-        records: [@template],
-        associations: [schema_documents: :preview_images_attachments]
-      ).call
+      preload_template_documents
 
       folder_resolution =
         if params[:folder_name].present?
           TemplateFolders.resolve_by_name(current_account, params[:folder_name])
         else
-          TemplateFolders::Resolution.new(folder: @template.folder, authorization_folder: @template.folder, requires_creation: false)
+          TemplateFolders::Resolution.new(folder: @template.folder, authorization_folder: @template.folder,
+                                          requires_creation: false)
         end
 
       raise CanCan::AccessDenied unless can_create_template_in_folder?(folder_resolution.authorization_folder)
@@ -47,6 +45,15 @@ module Api
       SearchEntries.enqueue_reindex(cloned_template)
 
       render json: Templates::SerializeForApi.call(cloned_template, schema_documents:)
+    end
+
+    private
+
+    def preload_template_documents
+      ActiveRecord::Associations::Preloader.new(
+        records: [@template],
+        associations: [schema_documents: :preview_images_attachments]
+      ).call
     end
   end
 end

@@ -64,7 +64,8 @@ RSpec.describe 'Encrypted settings resilience' do
     it 'renders the SMTP page with a warning when the global config is unreadable' do
       # Arrange
       sign_in(platform_admin)
-      stub_undecryptable_global_config(key: GlobalEncryptedConfig::EMAIL_SMTP_KEY, value: { 'host' => 'smtp.example.com' })
+      stub_undecryptable_global_config(key: GlobalEncryptedConfig::EMAIL_SMTP_KEY,
+                                       value: { 'host' => 'smtp.example.com' })
 
       # Initial Assert
       expect(GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::EMAIL_SMTP_KEY)).to be_present
@@ -82,7 +83,8 @@ RSpec.describe 'Encrypted settings resilience' do
     it 'overwrites an unreadable global SMTP config and clears the warning on the next load' do
       # Arrange
       sign_in(platform_admin)
-      encrypted_config = create(:global_encrypted_config, key: GlobalEncryptedConfig::EMAIL_SMTP_KEY, value: { 'host' => 'broken.example.com' })
+      encrypted_config = create(:global_encrypted_config, key: GlobalEncryptedConfig::EMAIL_SMTP_KEY,
+                                                          value: { 'host' => 'broken.example.com' })
       corrupt_encrypted_value!(encrypted_config)
 
       params = {
@@ -129,7 +131,7 @@ RSpec.describe 'Encrypted settings resilience' do
       }
       allow(ENV).to receive(:[]).and_call_original
       allow(ENV).to receive(:[]).with('SMTP_FROM')
-        .and_return('@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/mail-from/)')
+                                .and_return('@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/mail-from/)')
       allow(ENV).to receive(:[]).with('MAIL_FROM').and_return(nil)
       allow(Mail::SMTP).to receive(:new).and_wrap_original do |original, values|
         expect(values[:address]).to eq('smtp.example.com')
@@ -163,7 +165,8 @@ RSpec.describe 'Encrypted settings resilience' do
       # Assert
       expect(response).to redirect_to(admin_email_index_path)
       expect(flash[:notice]).to eq(I18n.t('changes_have_been_saved'))
-      expect(GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::EMAIL_SMTP_KEY)&.value&.dig('host')).to eq('smtp.example.com')
+      smtp_config = GlobalEncryptedConfig.find_by!(key: GlobalEncryptedConfig::EMAIL_SMTP_KEY)
+      expect(smtp_config.value.fetch('host')).to eq('smtp.example.com')
       expect(Mail::SMTP).to have_received(:new)
     ensure
       Rails.application.config.action_mailer.delivery_method = original_delivery_method
@@ -271,8 +274,8 @@ RSpec.describe 'Encrypted settings resilience' do
       # Assert
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(warning_message)
-      replacement_config = EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)
-      expect(replacement_config&.value&.fetch('custom', [])&.map { |entry| entry['name'] }).to include('Recovered Cert')
+      replacement_config = EncryptedConfig.find_by!(account:, key: EncryptedConfig::ESIGN_CERTS_KEY)
+      expect(replacement_config.value.fetch('custom', []).pluck('name')).to include('Recovered Cert')
     end
   end
 end

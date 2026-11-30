@@ -35,7 +35,6 @@ class AccountAccess < ApplicationRecord
   validates :account_id, uniqueness: { scope: :user_id }
 
   after_commit :sync_user_membership_state
-  after_destroy_commit :sync_user_membership_state
 
   scope :account_admins, -> { where(role: ACCOUNT_ADMIN_ROLE) }
 

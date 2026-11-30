@@ -124,6 +124,6 @@ RSpec.describe 'Upload spreadsheets' do
   def cleanup_tempfile(tempfile)
     path = tempfile.path
     tempfile.close
-    File.delete(path) if File.exist?(path)
+    FileUtils.rm_f(path)
   end
 end

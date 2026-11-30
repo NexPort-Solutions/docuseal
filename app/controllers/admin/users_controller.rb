@@ -19,7 +19,7 @@ module Admin
 
     def create
       @user.password = SecureRandom.hex if @user.password.blank?
-      @user.role = normalized_role(@user.role)
+      @user.role = normalized_role(requested_role)
       @user.account ||= primary_account_for_new_user
 
       ApplicationRecord.transaction do
@@ -40,6 +40,7 @@ module Admin
       prevent_self_demotion_or_archive!
 
       ApplicationRecord.transaction do
+        @user.role = requested_role if requested_role.present?
         @user.update!(attrs.except(:memberships, :password))
         @user.update!(password: attrs[:password]) if attrs[:password].present?
         sync_memberships!(@user)
@@ -77,8 +78,13 @@ module Admin
     def user_params
       return {} unless params[:user]
 
-      params.require(:user).permit(:email, :first_name, :last_name, :password, :archived_at, :otp_required_for_login, :role,
+      params.require(:user).permit(:email, :first_name, :last_name, :password, :archived_at, :otp_required_for_login,
                                    memberships: {})
+    end
+
+    def requested_role
+      role = params.dig(:user, :role)
+      role if role.is_a?(String)
     end
 
     def memberships_params
@@ -134,7 +140,7 @@ module Admin
 
     def prevent_self_demotion_or_archive!
       return unless @user == current_user
-      return if (params.dig(:user, :role).blank? || params.dig(:user, :role) == User::PLATFORM_ADMIN_ROLE) &&
+      return if (requested_role.blank? || requested_role == User::PLATFORM_ADMIN_ROLE) &&
                 params.dig(:user, :archived_at).blank?
 
       raise CanCan::AccessDenied

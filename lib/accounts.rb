@@ -120,22 +120,7 @@ module Accounts
       else
         return Docuseal.default_pkcs if Docuseal::CERTS.present?
 
-        EncryptedConfigValueReader.fetch(
-          EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY),
-          source: "account #{account.id}",
-          key: EncryptedConfig::ESIGN_CERTS_KEY
-        ).value ||
-          EncryptedConfigValueReader.fetch(
-            GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::ESIGN_CERTS_KEY),
-            source: 'global current',
-            key: GlobalEncryptedConfig::ESIGN_CERTS_KEY
-          ).value ||
-          EncryptedConfigValueReader.fetch(
-            EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY),
-            source: 'global legacy',
-            key: EncryptedConfig::ESIGN_CERTS_KEY
-          ).value ||
-          generated_cert_data
+        load_self_hosted_cert_data(account)
       end
 
     if (default_cert = cert_data['custom']&.find { |e| e['status'] == 'default' })
@@ -184,22 +169,7 @@ module Accounts
       elsif Docuseal::CERTS.present?
         Docuseal::CERTS
       else
-        EncryptedConfigValueReader.fetch(
-          EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY),
-          source: "account #{account.id}",
-          key: EncryptedConfig::ESIGN_CERTS_KEY
-        ).value ||
-          EncryptedConfigValueReader.fetch(
-            GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::ESIGN_CERTS_KEY),
-            source: 'global current',
-            key: GlobalEncryptedConfig::ESIGN_CERTS_KEY
-          ).value ||
-          EncryptedConfigValueReader.fetch(
-            EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY),
-            source: 'global legacy',
-            key: EncryptedConfig::ESIGN_CERTS_KEY
-          ).value ||
-          generated_cert_data
+        load_self_hosted_cert_data(account)
       end
 
     default_pkcs = GenerateCertificate.load_pkcs(cert_data)
@@ -217,7 +187,26 @@ module Accounts
      *Docuseal.trusted_certs]
   end
 
-  def can_send_emails?(account, **_params)
+  def load_self_hosted_cert_data(account)
+    EncryptedConfigValueReader.fetch(
+      EncryptedConfig.find_by(account:, key: EncryptedConfig::ESIGN_CERTS_KEY),
+      source: "account #{account.id}",
+      key: EncryptedConfig::ESIGN_CERTS_KEY
+    ).value ||
+      EncryptedConfigValueReader.fetch(
+        GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::ESIGN_CERTS_KEY),
+        source: 'global current',
+        key: GlobalEncryptedConfig::ESIGN_CERTS_KEY
+      ).value ||
+      EncryptedConfigValueReader.fetch(
+        EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY),
+        source: 'global legacy',
+        key: EncryptedConfig::ESIGN_CERTS_KEY
+      ).value ||
+      generated_cert_data
+  end
+
+  def can_send_emails?(_account, **_params)
     return true if Docuseal.multitenant?
 
     ActionMailerConfigsInterceptor.global_smtp_configured? ||

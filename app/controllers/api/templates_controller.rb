@@ -20,13 +20,7 @@ module Api
                                         uuid: templates.flat_map { |t| t.schema.pluck('attachment_uuid') })
                                  .preload(:blob)
 
-      preview_image_attachments =
-        ActiveStorage::Attachment.joins(:blob)
-                                 .where(blob: { filename: ['0.png', '0.jpg'] })
-                                 .where(record_id: schema_documents.map(&:id),
-                                        record_type: 'ActiveStorage::Attachment',
-                                        name: :preview_images)
-                                 .preload(:blob)
+      preview_image_attachments = load_preview_image_attachments(schema_documents)
 
       expires_at = Accounts.link_expires_at(current_account)
 
@@ -88,6 +82,15 @@ module Api
     end
 
     private
+
+    def load_preview_image_attachments(schema_documents)
+      ActiveStorage::Attachment.joins(:blob)
+                               .where(blob: { filename: ['0.png', '0.jpg'] })
+                               .where(record_id: schema_documents.map(&:id),
+                                      record_type: 'ActiveStorage::Attachment',
+                                      name: :preview_images)
+                               .preload(:blob)
+    end
 
     def filter_templates(templates, params)
       templates = Templates.search(current_user, current_account, templates, params[:q])

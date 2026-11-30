@@ -153,10 +153,10 @@ class ApplicationController < ActionController::Base
     return User.none unless current_account
 
     @current_account_members ||= User.active
-                                   .joins(:account_accesses)
-                                   .where(account_accesses: { account_id: current_account.id })
-                                   .distinct
-                                   .order(:first_name, :last_name, :email)
+                                     .joins(:account_accesses)
+                                     .where(account_accesses: { account_id: current_account.id })
+                                     .distinct
+                                     .order(:first_name, :last_name, :email)
   end
 
   def can_create_template_in_folder?(folder)
@@ -205,7 +205,10 @@ class ApplicationController < ActionController::Base
     return t('content_access_inherited_from_account_role') if source&.kind == :account_role
     return t('content_access_not_accessible') if source&.kind == :no_membership
     return t('content_access_explicit') if source&.kind == :explicit && source.record_type == 'Template'
-    return t('content_access_explicit_on_folder') if source&.kind == :explicit && source.record_type == 'TemplateFolder' && securable.is_a?(TemplateFolder) && source.record_id == securable.id
+    if source&.kind == :explicit && source.record_type == 'TemplateFolder' &&
+       securable.is_a?(TemplateFolder) && source.record_id == securable.id
+      return t('content_access_explicit_on_folder')
+    end
     return t('content_access_inherited_from_folder', folder_name: source.name) if source&.kind == :explicit
 
     t('content_access_inherited')

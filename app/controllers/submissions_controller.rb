@@ -62,13 +62,9 @@ class SubmissionsController < ApplicationController
 
     redirect_to template_path(@template), notice: I18n.t('new_recipients_have_been_added')
   rescue JSON::ParserError
-    render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
-                                                                 locals: { error: I18n.t('unable_to_parse_submission_list') }),
-           status: :unprocessable_content
+    render_submission_error(I18n.t('unable_to_parse_submission_list'))
   rescue Submissions::CreateFromSubmitters::BaseError => e
-    render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
-                                                                 locals: { error: e.message }),
-           status: :unprocessable_content
+    render_submission_error(e.message)
   end
 
   def destroy
@@ -89,6 +85,12 @@ class SubmissionsController < ApplicationController
   end
 
   private
+
+  def render_submission_error(message)
+    render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
+                                                                 locals: { error: message }),
+           status: :unprocessable_content
+  end
 
   def create_submissions(template, submissions_params, params)
     create_submissions_from_attrs(template, submissions_params[:submission].to_h.values, params)

@@ -5,41 +5,27 @@ RSpec.describe 'Account isolation' do
   let(:secondary_account) { create(:account, name: 'Contoso') }
   let(:outsider_account) { create(:account, name: 'Fabrikam') }
   let(:user) { create(:user, account: primary_account, email: 'operator@example.com') }
-  let!(:secondary_membership) do
+
+  before do
     user.account_accesses.find_or_create_by!(account: secondary_account) do |membership|
       membership.role = AccountAccess::ACCOUNT_ADMIN_ROLE
     end
-  end
 
-  let!(:primary_folder) { create(:template_folder, account: primary_account, author: user, name: 'Northwind Folder') }
-  let!(:secondary_folder) { create(:template_folder, account: secondary_account, author: user, name: 'Contoso Folder') }
-  let!(:primary_template) do
-    create(:template, account: primary_account, author: user, folder: primary_folder, name: 'Northwind NDA')
-  end
-  let!(:secondary_template) do
-    create(:template, account: secondary_account, author: user, folder: secondary_folder, name: 'Contoso MSA')
-  end
-  let!(:primary_root_template) do
+    primary_folder = create(:template_folder, account: primary_account, author: user, name: 'Northwind Folder')
+    secondary_folder = create(:template_folder, account: secondary_account, author: user, name: 'Contoso Folder')
+    primary_template = create(:template, account: primary_account, author: user,
+                                         folder: primary_folder, name: 'Northwind NDA')
+    secondary_template = create(:template, account: secondary_account, author: user,
+                                           folder: secondary_folder, name: 'Contoso MSA')
     create(:template, account: primary_account, author: user, name: 'Northwind Root Template')
-  end
-  let!(:secondary_root_template) do
     create(:template, account: secondary_account, author: user, name: 'Contoso Root Template')
-  end
-  let!(:primary_submission) do
     create(:submission, template: primary_template, created_by_user: user, name: 'Northwind Submission')
-  end
-  let!(:secondary_submission) do
     create(:submission, template: secondary_template, created_by_user: user, name: 'Contoso Submission')
-  end
-  let!(:primary_member) do
-    create(:user, account: primary_account, email: 'primary.member@example.com', first_name: 'Primary', last_name: 'Member')
-  end
-  let!(:secondary_member) do
+    create(:user, account: primary_account, email: 'primary.member@example.com', first_name: 'Primary',
+                  last_name: 'Member')
     create(:user, account: secondary_account, email: 'secondary.member@example.com', first_name: 'Secondary',
                   last_name: 'Member')
-  end
 
-  before do
     create(:account_config, account: primary_account, key: AccountConfig::BRANDING_SETTINGS_KEY,
                             value: {
                               'display_name' => 'Northwind Docs',
@@ -148,7 +134,8 @@ RSpec.describe 'Account isolation' do
 
       expect(response).to have_http_status(:ok)
       expect(document.at_css("input[name='branding[display_name]']")&.[]('value')).to eq('Northwind Docs')
-      expect(document.at_css("input[name='branding[support_email]']")&.[]('value')).to eq('northwind-support@example.com')
+      support_email = document.at_css("input[name='branding[support_email]']")
+      expect(support_email&.[]('value')).to eq('northwind-support@example.com')
 
       post select_account_path(secondary_account), params: { redirect_to: settings_account_path }
       follow_redirect!

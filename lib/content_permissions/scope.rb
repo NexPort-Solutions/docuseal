@@ -73,6 +73,5 @@ module ContentPermissions
     def templates
       @templates ||= account.templates.select(:id, :folder_id, :name).to_a
     end
-
   end
 end

@@ -35,6 +35,12 @@ module Api
 
       authorization_check!(attachment, @record, exp)
 
+      serve_blob(blob)
+    end
+
+    private
+
+    def serve_blob(blob)
       if request.headers['Range'].present?
         send_blob_byte_range_data blob, request.headers['Range']
       else
@@ -52,8 +58,6 @@ module Api
         end
       end
     end
-
-    private
 
     def authorization_check!(attachment, record, exp)
       return if attachment.name == 'logo'

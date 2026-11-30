@@ -12,6 +12,8 @@ module Admin
       @account = Account.new(locale: 'en-US', timezone: 'UTC')
     end
 
+    def edit; end
+
     def create
       @account = Account.new(account_params)
 
@@ -32,8 +34,6 @@ module Admin
     rescue ActiveRecord::RecordInvalid
       render :new, status: :unprocessable_content
     end
-
-    def edit; end
 
     def update
       ApplicationRecord.transaction do
@@ -80,7 +80,7 @@ module Admin
     end
 
     def branding_params
-      return {} unless params[:branding].present?
+      return {} if params[:branding].blank?
 
       params.require(:branding).permit(:display_name, :support_email, :sender_name, :default_reply_to,
                                        :primary_color, :secondary_color).to_h.compact_blank
@@ -93,7 +93,7 @@ module Admin
     end
 
     def attach_logo(account)
-      return unless params.dig(:branding, :logo).present?
+      return if params.dig(:branding, :logo).blank?
 
       account.logo.attach(params.dig(:branding, :logo))
     end

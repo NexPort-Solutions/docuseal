@@ -6,7 +6,8 @@ class MembersController < ApplicationController
 
   def index
     @pagy, @members =
-      pagy(current_account.members.active.where.not(role: 'integration').preload(:account_accesses).distinct.order(id: :desc))
+      pagy(current_account.members.active.where.not(role: 'integration')
+                          .preload(:account_accesses).distinct.order(id: :desc))
   end
 
   def edit; end
@@ -21,7 +22,10 @@ class MembersController < ApplicationController
   end
 
   def destroy
-    return redirect_to settings_users_path, notice: I18n.t('unable_to_remove_user') if Docuseal.demo? || @member == current_user
+    if Docuseal.demo? || @member == current_user
+      return redirect_to settings_users_path,
+                         notice: I18n.t('unable_to_remove_user')
+    end
 
     membership = @member.account_accesses.find_by!(account: current_account)
     membership.destroy!

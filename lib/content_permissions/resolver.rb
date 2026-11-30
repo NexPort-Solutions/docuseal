@@ -138,7 +138,8 @@ module ContentPermissions
 
       Result.new(
         template_permission: cap_template_permission(default_template_permission_for(account), template_permission),
-        submission_permission: cap_submission_permission(default_submission_permission_for(account), submission_permission),
+        submission_permission: cap_submission_permission(default_submission_permission_for(account),
+                                                         submission_permission),
         template_source: template_source,
         submission_source: submission_source
       )
@@ -154,7 +155,8 @@ module ContentPermissions
 
       if access&.template_permission == ContentAccess::NO_ACCESS_PERMISSION
         submission_permission = ContentAccess::NO_ACCESS_PERMISSION
-        submission_source = Source.new(kind: :explicit, record_type: 'Template', record_id: template.id, name: template.name)
+        submission_source = Source.new(kind: :explicit, record_type: 'Template', record_id: template.id,
+                                       name: template.name)
       else
         submission_permission, submission_source =
           explicit_or_default_permission(access, :submission_permission, folder_result.submission_permission,
@@ -163,7 +165,8 @@ module ContentPermissions
 
       Result.new(
         template_permission: cap_template_permission(default_template_permission_for(account), template_permission),
-        submission_permission: cap_submission_permission(default_submission_permission_for(account), submission_permission),
+        submission_permission: cap_submission_permission(default_submission_permission_for(account),
+                                                         submission_permission),
         template_source: template_source,
         submission_source: submission_source
       )
@@ -207,13 +210,17 @@ module ContentPermissions
         current_folder_id = folder&.parent_folder_id
       end
 
-      [
-        domain == :template_permission ? default_template_permission_for(account) : default_submission_permission_for(account),
-        Source.new(kind: :account_role, name: user.membership_role_for(account))
-      ]
+      default_permission = if domain == :template_permission
+                             default_template_permission_for(account)
+                           else
+                             default_submission_permission_for(account)
+                           end
+
+      [default_permission, Source.new(kind: :account_role, name: user.membership_role_for(account))]
     end
 
-    def explicit_or_default_permission(access, field, inherited_permission, inherited_source, name, record_type, record_id)
+    def explicit_or_default_permission(access, field, inherited_permission, inherited_source, name, record_type,
+                                       record_id)
       permission = access&.public_send(field)
 
       if permission.present? && permission != ContentAccess::INHERIT_PERMISSION
@@ -267,7 +274,8 @@ module ContentPermissions
         accesses =
           ContentAccess.where(user_id: user.id)
                        .where(
-                         "(securable_type = 'TemplateFolder' AND securable_id IN (?)) OR (securable_type = 'Template' AND securable_id IN (?))",
+                         "(securable_type = 'TemplateFolder' AND securable_id IN (?)) OR " \
+                         "(securable_type = 'Template' AND securable_id IN (?))",
                          folder_rows.keys.presence || [-1],
                          template_rows.keys.presence || [-1]
                        )

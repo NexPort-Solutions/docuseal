@@ -63,7 +63,7 @@ RSpec.describe 'Dashboard memberships' do
 
       # Assert
       expect(response).to redirect_to(user_google_oauth2_omniauth_authorize_path(account_id: secondary_account.id,
-                                                                                login_hint: user.email))
+                                                                                 login_hint: user.email))
     end
   end
 end

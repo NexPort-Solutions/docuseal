@@ -11,7 +11,7 @@ class CreateContentAccesses < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :content_accesses, %i[user_id securable_type securable_id], unique: true,
-              name: 'index_content_accesses_on_user_and_securable'
+    add_index :content_accesses, %i[user_id securable_type securable_id],
+              unique: true, name: 'index_content_accesses_on_user_and_securable'
   end
 end

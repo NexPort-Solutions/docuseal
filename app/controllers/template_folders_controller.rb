@@ -28,12 +28,7 @@ class TemplateFoldersController < ApplicationController
       @templates = Templates.search(current_user, current_account, @templates, params[:q])
       @templates = Templates::Order.call(@templates, current_account:, order: selected_order)
 
-      limit =
-        if @template_folders.size < 4
-          TEMPLATES_PER_PAGE
-        else
-          (@template_folders.size < 7 ? 9 : 6)
-        end
+      limit = templates_page_size
 
       @pagy, @templates = pagy_auto(@templates, limit:)
 
@@ -45,13 +40,13 @@ class TemplateFoldersController < ApplicationController
     end
   end
 
-  def edit; end
-
   def new
     @parent_folder = parent_folder
     authorize_folder_create!(@parent_folder)
     @template_folder = current_account.template_folders.new(parent_folder: @parent_folder)
   end
+
+  def edit; end
 
   def create
     @parent_folder = parent_folder
@@ -93,6 +88,12 @@ class TemplateFoldersController < ApplicationController
   end
 
   private
+
+  def templates_page_size
+    return TEMPLATES_PER_PAGE if @template_folders.size < 4
+
+    @template_folders.size < 7 ? 9 : 6
+  end
 
   def selected_order
     @selected_order ||=

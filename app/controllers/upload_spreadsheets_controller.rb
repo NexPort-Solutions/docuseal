@@ -68,7 +68,7 @@ class UploadSpreadsheetsController < ApplicationController
   end
 
   def read_csv_contents(file)
-    file.read.to_s.encode('UTF-8', invalid: :replace, undef: :replace).sub(/\A\uFEFF/, '')
+    file.read.to_s.encode('UTF-8', invalid: :replace, undef: :replace).delete_prefix('﻿')
   end
 
   def serialize_cell(cell)

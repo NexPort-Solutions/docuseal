@@ -16,7 +16,8 @@ RSpec.describe 'Account home' do
 
     it 'renders saved home page content for the current account' do
       user = create(:user)
-      create(:account_config, account: user.account, key: AccountConfig::HOME_PAGE_CONTENT_KEY, value: '**Custom welcome**')
+      create(:account_config, account: user.account, key: AccountConfig::HOME_PAGE_CONTENT_KEY,
+                              value: '**Custom welcome**')
       sign_in(user)
 
       get account_home_path
@@ -29,8 +30,10 @@ RSpec.describe 'Account home' do
       primary_account = create(:account, name: 'Northwind')
       secondary_account = create(:account, name: 'Tailspin')
       user = create(:user, account: primary_account, role: User::PLATFORM_ADMIN_ROLE)
-      create(:account_config, account: primary_account, key: AccountConfig::HOME_PAGE_CONTENT_KEY, value: 'Primary content')
-      create(:account_config, account: secondary_account, key: AccountConfig::HOME_PAGE_CONTENT_KEY, value: 'Secondary content')
+      create(:account_config, account: primary_account, key: AccountConfig::HOME_PAGE_CONTENT_KEY,
+                              value: 'Primary content')
+      create(:account_config, account: secondary_account, key: AccountConfig::HOME_PAGE_CONTENT_KEY,
+                              value: 'Secondary content')
       sign_in(user)
 
       post select_account_path(secondary_account), params: { redirect_to: account_home_path }

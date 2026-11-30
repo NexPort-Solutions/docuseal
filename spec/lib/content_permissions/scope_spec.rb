@@ -21,8 +21,10 @@ RSpec.describe ContentPermissions::Scope do
   describe 'submission permission scoping' do
     it 'uses template permissions without loading the submission history' do
       # Arrange
-      visible_submission = create(:submission, :with_submitters, template: visible_template, account:, created_by_user: author)
-      hidden_submission = create(:submission, :with_submitters, template: hidden_template, account:, created_by_user: author)
+      visible_submission = create(:submission, :with_submitters, template: visible_template, account:,
+                                                                 created_by_user: author)
+      hidden_submission = create(:submission, :with_submitters, template: hidden_template, account:,
+                                                                created_by_user: author)
       scope = described_class.new(member, account:)
       sql = []
       subscriber = lambda do |_name, _started, _finished, _id, payload|

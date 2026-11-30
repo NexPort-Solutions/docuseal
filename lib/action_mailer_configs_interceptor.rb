@@ -73,11 +73,11 @@ module ActionMailerConfigsInterceptor
   end
 
   def smtp_from_env
-    [ENV['SMTP_FROM'], ENV['MAIL_FROM']]
+    [ENV.fetch('SMTP_FROM', nil), ENV.fetch('MAIL_FROM', nil)]
       .filter_map { |value| normalized_env_value(value) }
       .flat_map { |value| value.split(',') }
       .map(&:strip)
-      .reject(&:blank?)
+      .compact_blank
       .sample
   end
 
@@ -105,7 +105,7 @@ module ActionMailerConfigsInterceptor
   end
 
   def parsed_display_name(from)
-    return if from.blank? || !from.include?('<')
+    return if from.blank? || from.exclude?('<')
 
     from.sub(/\s*<.*\z/, '').delete_prefix('"').delete_suffix('"').strip.presence
   end

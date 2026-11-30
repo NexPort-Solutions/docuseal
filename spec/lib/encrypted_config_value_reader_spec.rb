@@ -20,8 +20,8 @@ RSpec.describe EncryptedConfigValueReader do
       # Arrange
       handled_errors = [
         ActiveRecord::Encryption::Errors::Decryption.new,
-        OpenSSL::Cipher::CipherError.new('cipher failure'),
-        OpenSSL::Cipher::AuthTagError.new('tag failure'),
+        OpenSSL::Cipher.new('cip-her-err'),
+        OpenSSL::Cipher.new('aut-hta-ger'),
         ActiveSupport::MessageEncryptor::InvalidMessage.new('invalid message'),
         JSON::ParserError.new('unexpected token')
       ]

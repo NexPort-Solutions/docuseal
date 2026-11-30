@@ -39,12 +39,15 @@ module Mcp
       module_function
 
       # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-      def call(arguments, current_user, current_ability)
+      def call(arguments, current_user, _current_ability)
         account = current_user.account
         resolver = ContentPermissions::Resolver.new(current_user, account:)
         default_folder = account.default_template_folder
 
-        return { content: [{ type: 'text', text: 'Not authorized to create templates in the default folder' }], isError: true } unless resolver.can_create_template_in_folder?(default_folder)
+        unless resolver.can_create_template_in_folder?(default_folder)
+          return { content: [{ type: 'text', text: 'Not authorized to create templates in the default folder' }],
+                   isError: true }
+        end
 
         if arguments['file'].present?
           tempfile = Tempfile.new
