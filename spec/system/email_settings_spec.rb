@@ -110,10 +110,10 @@ RSpec.describe 'Email Settings' do
         port: '@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/smtp-port/)',
         authentication: '@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/smtp-authentication/)'
       }
-      allow(ENV).to receive(:[]).and_call_original
-      allow(ENV).to receive(:[]).with('SMTP_FROM')
-                                .and_return('@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/mail-from/)')
-      allow(ENV).to receive(:[]).with('MAIL_FROM').and_return(nil)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('SMTP_FROM', nil)
+                                   .and_return('@Microsoft.KeyVault(SecretUri=https://vault/secrets/mail-from/)')
+      allow(ENV).to receive(:fetch).with('MAIL_FROM', nil).and_return(nil)
       allow(Mail::SMTP).to receive(:new).and_wrap_original do |original, values|
         delivery = original.call(values)
         allow(delivery).to receive(:deliver!).and_return(true)

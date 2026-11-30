@@ -153,9 +153,9 @@ RSpec.describe UserMailer do
         port: 587,
         authentication: 'login'
       }
-      allow(ENV).to receive(:[]).and_call_original
-      allow(ENV).to receive(:[]).with('SMTP_FROM').and_return('env@delivery.example')
-      allow(ENV).to receive(:[]).with('MAIL_FROM').and_return('fallback@delivery.example')
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('SMTP_FROM', nil).and_return('env@delivery.example')
+      allow(ENV).to receive(:fetch).with('MAIL_FROM', nil).and_return('fallback@delivery.example')
 
       # Initial Assert
       expect(account.sender_name).to eq('Northwind Notifications')
@@ -193,9 +193,9 @@ RSpec.describe UserMailer do
         port: 587,
         authentication: 'plain'
       }
-      allow(ENV).to receive(:[]).and_call_original
-      allow(ENV).to receive(:[]).with('SMTP_FROM').and_return(nil)
-      allow(ENV).to receive(:[]).with('MAIL_FROM').and_return('env@delivery.example')
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('SMTP_FROM', nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with('MAIL_FROM', nil).and_return('env@delivery.example')
 
       # Act
       mail = described_class.invitation_email(user)
@@ -230,9 +230,10 @@ RSpec.describe UserMailer do
         port: 587,
         authentication: '@Microsoft.KeyVault(SecretUri=https://vault/secrets/smtp-authentication/)'
       }
-      allow(ENV).to receive(:[]).and_call_original
-      allow(ENV).to receive(:[]).with('SMTP_FROM').and_return('@Microsoft.KeyVault(SecretUri=https://vault/secrets/mail-from/)')
-      allow(ENV).to receive(:[]).with('MAIL_FROM').and_return(nil)
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('SMTP_FROM', nil)
+                                   .and_return('@Microsoft.KeyVault(SecretUri=https://vault/secrets/mail-from/)')
+      allow(ENV).to receive(:fetch).with('MAIL_FROM', nil).and_return(nil)
 
       # Act
       mail = described_class.invitation_email(user)
