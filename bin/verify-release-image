@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+image=${1:?A local DocuSeal image tag is required}
+fixture_dir=$(cd "$(dirname "$0")/../spec/fixtures" && pwd)
+
+docker run --rm -i --network none --workdir /app --entrypoint bundle "$image" \
+  exec ruby -rffi -ractive_support/core_ext/module/delegation -r./lib/pdfium -e \
+  'Pdfium::Document.open_bytes($stdin.binmode.read) do |doc|
+    pixels, width, height = doc.get_page(0).render_to_bitmap(width: 128)
+    abort "PDF page did not render" unless pixels.bytesize == 4 * width * height && height.positive?
+    puts "PDF rendered at #{width}x#{height}"
+  end' < "$fixture_dir/sample-document.pdf"
+
+verify_guard() {
+  if output=$(docker run --rm --network none --entrypoint ruby \
+    -e REQUIRE_PERSISTED_SECRETS=true "$@" "$image" /app/config/dotenv.rb 2>&1); then
+    echo 'Expected guarded production startup to fail' >&2
+    return 1
+  fi
+
+  case "$output" in
+    *'phase3-sentinel'*)
+      echo 'The guard exposed a placeholder value' >&2
+      return 1
+      ;;
+    *'Persisted production secrets are missing or unresolved: SECRET_KEY_BASE, ENCRYPTION_SECRET'*) ;;
+    *)
+      echo 'Guarded startup failed without reporting the required secret names' >&2
+      return 1
+      ;;
+  esac
+}
+
+verify_guard -e SECRET_KEY_BASE= -e ENCRYPTION_SECRET=
+verify_guard -e 'SECRET_KEY_BASE=@Microsoft.KeyVault(phase3-sentinel)' \
+  -e 'ENCRYPTION_SECRET=@Microsoft.KeyVault(phase3-sentinel)'
+echo 'Guarded startup rejected missing and unresolved secrets without exposing values'

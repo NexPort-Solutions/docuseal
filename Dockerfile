@@ -1,6 +1,10 @@
-FROM ruby:4.0.1-alpine AS download
+FROM ruby:4.0.1-alpine@sha256:7d1c4a23da9b3539fdeb5f970950a8fe044a707219e546f12152b84bbd5755d1 AS ruby-base
+
+FROM ruby-base AS download
 
 WORKDIR /fonts
+
+COPY ./bin/download-pdfium /usr/local/bin/download-pdfium
 
 RUN apk --no-cache add fontforge wget && \
     wget https://github.com/satbyy/go-noto-universal/releases/download/v7.0/GoNotoKurrent-Regular.ttf && \
@@ -10,44 +14,15 @@ RUN apk --no-cache add fontforge wget && \
     wget https://github.com/Maxattax97/gnu-freefont/raw/master/ttf/FreeSans.ttf && \
     wget https://github.com/impallari/DancingScript/raw/master/OFL.txt && \
     wget -O /model.onnx "https://github.com/docusealco/fields-detection/releases/download/2.0.0/model_704_int8.onnx" && \
-    wget -O pdfium-linux.tgz "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7947/pdfium-linux-$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/').tgz" && \
-    mkdir -p /pdfium-linux && \
-    tar -xzf pdfium-linux.tgz -C /pdfium-linux
+    sh /usr/local/bin/download-pdfium musl /pdfium-linux
 
 RUN fontforge -lang=py -c 'font1 = fontforge.open("FreeSans.ttf"); font2 = fontforge.open("NotoSansSymbols2-Regular.ttf"); font1.mergeFonts(font2); font1.generate("FreeSans.ttf")'
 
-FROM ruby:4.0.1-alpine AS webpack
-
-ENV RAILS_ENV=production
-ENV NODE_ENV=production
-
-WORKDIR /app
-
-RUN apk add --no-cache nodejs yarn git build-base && \
-    gem install shakapacker
-
-COPY ./package.json ./yarn.lock ./
-
-RUN yarn install --network-timeout 1000000
-
-COPY ./bin/shakapacker ./bin/shakapacker
-COPY ./config/webpack ./config/webpack
-COPY ./config/shakapacker.yml ./config/shakapacker.yml
-COPY ./postcss.config.js ./postcss.config.js
-COPY ./tailwind.config.js ./tailwind.config.js
-COPY ./tailwind.form.config.js ./tailwind.form.config.js
-COPY ./tailwind.dynamic.config.js ./tailwind.dynamic.config.js
-COPY ./tailwind.application.config.js ./tailwind.application.config.js
-COPY ./app/javascript ./app/javascript
-COPY ./app/views ./app/views
-
-RUN chmod +x ./bin/shakapacker && \
-    echo "gem 'shakapacker'" > Gemfile && ./bin/shakapacker
-
-FROM ruby:4.0.1-alpine AS app
+FROM ruby-base AS runtime-gems
 
 ENV RAILS_ENV=production
 ENV BUNDLE_WITHOUT="development:test"
+ENV BUNDLE_FROZEN=true
 ENV LD_PRELOAD=/lib/libgcompat.so.0
 ENV OPENSSL_CONF=/etc/openssl_legacy.cnf
 ENV VIPS_MAX_COORD=15000
@@ -73,6 +48,32 @@ activate = 1' >> /etc/openssl_legacy.cnf
 COPY --chown=docuseal:docuseal ./Gemfile ./Gemfile.lock ./
 
 RUN apk add --no-cache build-base git && bundle install && apk del --no-cache build-base git && rm -rf ~/.bundle /usr/local/bundle/cache && ruby -e "puts Dir['/usr/local/bundle/**/{spec,rdoc,resources/shared,resources/collation,resources/locales}']" | xargs rm -rf && ln -sf /usr/lib/libonnxruntime.so.1 $(ruby -e "print Dir[Gem::Specification.find_by_name('onnxruntime').gem_dir + '/vendor/*.so'].first")
+
+FROM runtime-gems AS webpack
+
+ENV NODE_ENV=production
+
+RUN apk add --no-cache nodejs yarn git build-base
+
+COPY ./package.json ./yarn.lock ./
+
+RUN test "yarn@$(yarn --version)" = "$(node -p 'require("./package.json").packageManager')" && \
+    yarn install --frozen-lockfile --network-timeout 1000000
+
+COPY ./bin/shakapacker ./bin/shakapacker
+COPY ./config/webpack ./config/webpack
+COPY ./config/shakapacker.yml ./config/shakapacker.yml
+COPY ./postcss.config.js ./postcss.config.js
+COPY ./tailwind.config.js ./tailwind.config.js
+COPY ./tailwind.form.config.js ./tailwind.form.config.js
+COPY ./tailwind.dynamic.config.js ./tailwind.dynamic.config.js
+COPY ./tailwind.application.config.js ./tailwind.application.config.js
+COPY ./app/javascript ./app/javascript
+COPY ./app/views ./app/views
+
+RUN ruby ./bin/shakapacker
+
+FROM runtime-gems AS app
 
 COPY --chown=docuseal:docuseal ./bin ./bin
 COPY --chown=docuseal:docuseal ./app ./app

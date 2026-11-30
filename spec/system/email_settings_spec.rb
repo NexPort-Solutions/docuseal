@@ -112,7 +112,7 @@ RSpec.describe 'Email Settings' do
       }
       allow(ENV).to receive(:[]).and_call_original
       allow(ENV).to receive(:[]).with('SMTP_FROM')
-        .and_return('@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/mail-from/)')
+                                .and_return('@Microsoft.KeyVault(SecretUri=https://docusealprd-kv.vault.azure.net/secrets/mail-from/)')
       allow(ENV).to receive(:[]).with('MAIL_FROM').and_return(nil)
       allow(Mail::SMTP).to receive(:new).and_wrap_original do |original, values|
         delivery = original.call(values)
@@ -130,6 +130,7 @@ RSpec.describe 'Email Settings' do
       choose 'SSL'
 
       click_button 'Save'
+      page.driver.wait_for_network_idle
 
       expect(page).to have_current_path(admin_email_index_path, ignore_query: true)
       expect(page).to have_content('Changes have been saved')

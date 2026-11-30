@@ -2,6 +2,9 @@
 name: CI
 on: [push]
 
+env:
+  BUNDLE_FROZEN: "true"
+
 jobs:
   rubocop:
     name: Rubocop
@@ -60,12 +63,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Node.js
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: 20.19.0
       - name: Cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: yarn-cache
         with:
@@ -75,10 +78,10 @@ jobs:
             ${{ runner.os }}-yarn-
       - name: Install dependencies
         run: |
-          yarn install
+          yarn install --frozen-lockfile
       - name: Run eslint
         run: |
-          ./node_modules/eslint/bin/eslint.js "app/javascript/**/*.js"
+          ./node_modules/eslint/bin/eslint.js "app/javascript/**/*.{js,vue}"
 
   brakeman:
     name: Brakeman
@@ -102,7 +105,7 @@ jobs:
           gem install bundler
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 4
-          yarn install
+          yarn install --frozen-lockfile
           sudo apt-get update
           sudo apt-get install libvips
       - name: Run Brakeman
@@ -111,7 +114,7 @@ jobs:
   rspec:
     name: RSpec
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
 
     services:
       postgres:
@@ -134,7 +137,7 @@ jobs:
         with:
           ruby-version: 4.0.1
       - name: Set up Node
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: 20.19.0
       - name: Install Chrome
@@ -160,20 +163,73 @@ jobs:
           gem install bundler
           bundle config path vendor/bundle
           bundle install --jobs 4 --retry 4
-          yarn install
+          yarn install --frozen-lockfile
           sudo apt-get update
           sudo apt-get install -y libvips
-          wget -O pdfium-linux.tgz "https://github.com/docusealco/pdfium-binaries/releases/latest/download/pdfium-linux-$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/').tgz"
-          sudo tar -xzf pdfium-linux.tgz --strip-components=1 -C /usr/lib lib/libpdfium.so
-          rm -f pdfium-linux.tgz
+          sh bin/download-pdfium glibc "$RUNNER_TEMP/pdfium"
+          sudo install -m 0644 "$RUNNER_TEMP/pdfium/lib/libpdfium.so" /usr/local/lib/libpdfium.so
+          sudo ldconfig
       - name: Run
         env:
           RAILS_ENV: test
           NODE_ENV: test
           COVERAGE: true
+          DOCUSEAL_TEST_CACHE: memory
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/docuseal_test
         run: |
           bundle exec rake db:create
           bundle exec rake db:migrate
           bundle exec rake assets:precompile
-          bundle exec rspec
+          bundle exec rspec --format progress --format json --out rspec-results.json
+      - name: Retain test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rspec-${{ github.sha }}
+          path: rspec-results.json
+
+  release-image:
+    name: Release image verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      IMAGE: docuseal-ci:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan locked dependencies
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          format: json
+          output: dependency-scan.json
+          version: v0.76.2
+      - name: Build image and record its identity
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > source-sha.txt
+          docker buildx build --platform linux/amd64 --load --metadata-file image-metadata.json --tag "$IMAGE" .
+          docker image inspect --format '{{.Id}}' "$IMAGE" > image-id.txt
+      - name: Smoke-test PDF processing and guarded startup
+        run: sh bin/verify-release-image "$IMAGE"
+      - name: Scan the tested image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          scanners: vuln
+          format: json
+          output: image-scan.json
+          skip-setup-trivy: true
+      - name: Retain release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-image-${{ github.sha }}
+          path: |
+            source-sha.txt
+            image-metadata.json
+            image-id.txt
+            dependency-scan.json
+            image-scan.json
