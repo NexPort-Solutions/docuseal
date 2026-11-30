@@ -2,7 +2,7 @@
 
 source 'https://rubygems.org'
 
-ruby '4.0.1'
+ruby '4.0.10'
 
 gem 'arabic-letter-connector', require: false
 gem 'aws-sdk-s3', require: false
@@ -32,9 +32,9 @@ gem 'pagy'
 gem 'pg', require: false
 gem 'premailer-rails'
 gem 'pretender'
-gem 'puma', require: false
+gem 'puma', '~> 7.2', '>= 7.2.1', require: false
 gem 'rack'
-gem 'rails'
+gem 'rails', '~> 8.1', '>= 8.1.4.1'
 gem 'rails-i18n'
 gem 'rotp'
 gem 'rouge', require: false
