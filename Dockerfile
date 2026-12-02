@@ -1,5 +1,13 @@
 FROM ruby:4.0.10-alpine3.23@sha256:98c61bdf3fb06b4a50271f080052578650ad164b51ca1323aa1dd3ccf5686297 AS ruby-base
 
+# Apply Alpine security fixes newer than the pinned Ruby base image.
+RUN apk add --no-cache --upgrade \
+    'busybox>=1.37.0-r31' \
+    'busybox-binsh>=1.37.0-r31' \
+    'ssl_client>=1.37.0-r31' \
+    'libcrypto3>=3.5.10-r0' \
+    'libssl3>=3.5.10-r0'
+
 FROM ruby-base AS download
 
 WORKDIR /fonts
