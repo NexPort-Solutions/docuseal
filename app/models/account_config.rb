@@ -38,6 +38,7 @@ class AccountConfig < ApplicationRecord
   FORM_WITH_CONFETTI_KEY = 'form_with_confetti'
   FORM_PREFILL_SIGNATURE_KEY = 'form_prefill_signature'
   ESIGNING_PREFERENCE_KEY = 'esigning_preference'
+  PDF_VERIFICATION_CERTIFICATES_KEY = 'pdf_verification_certificates'
   DOWNLOAD_LINKS_AUTH_KEY = 'download_links_auth'
   DOWNLOAD_LINKS_EXPIRE_KEY = 'download_links_expire'
   FORCE_SSO_AUTH_KEY = 'force_sso_auth'

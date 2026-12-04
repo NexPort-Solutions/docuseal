@@ -179,11 +179,13 @@ module Accounts
 
       OpenSSL::PKCS12.new(Base64.urlsafe_decode64(e['data']), e['password'].to_s)
     end
+    historical_certificates = AccountConfig.find_by(account:, key: AccountConfig::PDF_VERIFICATION_CERTIFICATES_KEY)&.value
 
     [default_pkcs.certificate,
      *default_pkcs.ca_certs,
      *custom_certs.map(&:certificate),
      *custom_certs.flat_map(&:ca_certs).compact,
+     *Array(historical_certificates).map { |pem| OpenSSL::X509::Certificate.new(pem) },
      *Docuseal.trusted_certs]
   end
 
@@ -197,11 +199,6 @@ module Accounts
         GlobalEncryptedConfig.find_by(key: GlobalEncryptedConfig::ESIGN_CERTS_KEY),
         source: 'global current',
         key: GlobalEncryptedConfig::ESIGN_CERTS_KEY
-      ).value ||
-      EncryptedConfigValueReader.fetch(
-        EncryptedConfig.find_by(key: EncryptedConfig::ESIGN_CERTS_KEY),
-        source: 'global legacy',
-        key: EncryptedConfig::ESIGN_CERTS_KEY
       ).value ||
       generated_cert_data
   end

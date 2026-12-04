@@ -35,24 +35,16 @@ RSpec.describe Accounts do
       expect(described_class.load_signing_pkcs(account).certificate.to_der).to eq(expected_pkcs.certificate.to_der)
     end
 
-    it 'falls back to generated cert data when encrypted config sources are unavailable' do
-      stub_undecryptable_account_config(account:,
-                                        key: EncryptedConfig::ESIGN_CERTS_KEY,
-                                        value: GenerateCertificate.call.transform_values(&:to_pem).stringify_keys)
+    it 'does not fall back to another account certificate when this account has no certificate' do
+      foreign = create(:encrypted_config, account: create(:account), key: EncryptedConfig::ESIGN_CERTS_KEY,
+                                          value: GenerateCertificate.call.transform_values(&:to_pem).stringify_keys)
+      expect(EncryptedConfig.find_by(account:, key: foreign.key)).to be_nil
+      expect(GlobalEncryptedConfig.find_by(key: foreign.key)).to be_nil
 
-      allow(GlobalEncryptedConfig).to receive(:find_by)
-        .with(key: GlobalEncryptedConfig::ESIGN_CERTS_KEY)
-        .and_return(nil)
+      signing = described_class.load_signing_pkcs(account)
 
-      allow(EncryptedConfig).to receive(:find_by).and_wrap_original do |original, *args, **kwargs|
-        next nil if kwargs[:account].nil? && kwargs[:key] == EncryptedConfig::ESIGN_CERTS_KEY
-
-        original.call(*args, **kwargs)
-      end
-
-      pkcs = described_class.load_signing_pkcs(account)
-
-      expect(pkcs.certificate).to be_a(OpenSSL::X509::Certificate)
+      expect(signing.certificate.to_pem).not_to eq(foreign.value.fetch('cert'))
+      expect(signing.certificate.check_private_key(signing.key)).to be(true)
     end
   end
 
@@ -86,6 +78,22 @@ RSpec.describe Accounts do
       trusted_certs = described_class.load_trusted_certs(account)
 
       expect(trusted_certs.map(&:to_der)).to include(expected_pkcs.certificate.to_der)
+    end
+
+    it 'trusts historical public certificates only within their account' do
+      other_account = create(:account)
+      history = GenerateCertificate.call('Historical signing certificate')
+      public_chain = history.values_at(:cert, :sub_ca, :root_ca).map(&:to_pem)
+      config = create(:account_config, account:, key: AccountConfig::PDF_VERIFICATION_CERTIFICATES_KEY,
+                                       value: public_chain)
+      expect(config.reload.value).to eq(public_chain)
+
+      own_trust = described_class.load_trusted_certs(account).map(&:to_pem)
+      other_trust = described_class.load_trusted_certs(other_account).map(&:to_pem)
+
+      expect(own_trust).to include(*public_chain)
+      expect(other_trust & public_chain).to be_empty
+      expect(described_class.load_signing_pkcs(account).certificate.to_pem).not_to eq(public_chain.first)
     end
   end
 
