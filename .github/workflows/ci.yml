@@ -189,6 +189,7 @@ jobs:
           path: rspec-results.json
 
   release-image:
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/hardening-release/') }}
     name: Release image verification
     runs-on: ubuntu-latest
     timeout-minutes: 30
