@@ -107,7 +107,7 @@ class User < ApplicationRecord
   def sidekiq?
     return true if Rails.env.development?
 
-    role.in?([ADMIN_ROLE, PLATFORM_ADMIN_ROLE])
+    platform_admin?
   end
 
   def platform_admin?
