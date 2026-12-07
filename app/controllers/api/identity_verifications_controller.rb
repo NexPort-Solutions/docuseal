@@ -17,12 +17,12 @@ module Api
              status: :unprocessable_content
     end
 
-    rescue_from EidEasySandbox::NotSigned do
-      render json: { error: 'Finish signing on the eID Easy page, then check again.' }, status: :conflict
-    end
-
     rescue_from EidEasySandbox::Error, QualifiedSigning::InvalidSignature do
       render json: { error: 'The eID Easy signature could not be verified.' }, status: :bad_gateway
+    end
+
+    rescue_from EidEasySandbox::NotSigned do
+      render json: { error: 'Finish signing on the eID Easy page, then check again.' }, status: :conflict
     end
 
     def create

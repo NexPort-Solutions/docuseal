@@ -67,6 +67,20 @@ describe 'Sandbox identity signing' do
     expect(submitter.documents).to be_empty
   end
 
+  it 'lets the signer retry a provider session that has not been signed' do
+    allow(EidEasySandbox).to receive(:prepare).and_return(document_id)
+    put api_identity_verification_path(field_uuid), params: identity_params, as: :json
+    expect(response).to have_http_status(:ok)
+    allow(EidEasySandbox).to receive(:download).with(document_id).and_raise(EidEasySandbox::NotSigned)
+
+    post api_identity_verification_index_path, params: identity_params, as: :json
+
+    expect(response).to have_http_status(:conflict)
+    expect(response.parsed_body['error']).to include('Finish signing')
+    expect(submitter.reload.completed_at).to be_nil
+    expect(QualifiedSigningSession.where(submitter:)).to exist
+  end
+
   it 'rejects an unsigned download and leaves the attempt retryable' do
     prepared_pdf = nil
     allow(EidEasySandbox).to receive(:prepare) do |pdf|
