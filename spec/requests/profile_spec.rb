@@ -19,6 +19,9 @@ RSpec.describe 'Profile' do
       expect(response.body).to include('SSO Profiles')
       expect(response.body).to include('Google Workspace')
       expect(response.body).not_to include('id="account_settings_menu"')
+      form = Nokogiri::HTML(response.body).at_css('form[action^="/auth/google_oauth2?"][method="post"]')
+      expect(Rack::Utils.parse_query(URI(form['action']).query)).to eq('intent' => 'link_profile')
+      expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
     end
 
     it 'shows the linked Google profile state when the user already linked Google' do

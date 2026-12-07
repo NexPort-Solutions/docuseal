@@ -1,7 +1,6 @@
-<%= form_for '', url: user_google_oauth2_omniauth_authorize_path, data: { turbo: false }, method: :post do |f| %>
+<%= form_for '', url: user_google_oauth2_omniauth_authorize_path({ account_id: }.compact_blank), data: { turbo: false }, method: :post do |f| %>
   <set-timezone data-input-id="state" data-params="true"></set-timezone>
   <%= hidden_field_tag :state, { redir: redir.to_s }.compact_blank.to_query %>
-  <%= hidden_field_tag :account_id, account_id if account_id.present? %>
   <%= hidden_field_tag :login_hint, login_hint if login_hint.present? %>
   <%= f.button button_title(title: t('sign_in_with_google'), icon: svg_icon('brand_google', class: 'w-6 h-6')), class: 'white-button w-full mt-4' %>
 <% end %>

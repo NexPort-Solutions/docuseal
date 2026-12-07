@@ -21,8 +21,8 @@ RSpec.describe 'Sessions' do
 
       # Assert
       expect(response).to have_http_status(:unprocessable_content)
-      form = Nokogiri::HTML(response.body).at_css('form[action="/auth/google_oauth2"][method="post"]')
-      expect(form.at_css('input[name="account_id"]')['value']).to eq(account.id.to_s)
+      form = Nokogiri::HTML(response.body).at_css('form[action^="/auth/google_oauth2?"][method="post"]')
+      expect(Rack::Utils.parse_query(URI(form['action']).query)).to eq('account_id' => account.id.to_s)
       expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
     end
   end
@@ -156,8 +156,8 @@ RSpec.describe 'Sessions' do
 
       # Assert
       expect(response).to have_http_status(:unprocessable_content)
-      form = Nokogiri::HTML(response.body).at_css('form[action="/auth/google_oauth2"][method="post"]')
-      expect(form.at_css('input[name="account_id"]')['value']).to eq(secure_account.id.to_s)
+      form = Nokogiri::HTML(response.body).at_css('form[action^="/auth/google_oauth2?"][method="post"]')
+      expect(Rack::Utils.parse_query(URI(form['action']).query)).to eq('account_id' => secure_account.id.to_s)
       expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
     end
 

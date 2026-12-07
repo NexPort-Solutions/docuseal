@@ -59,9 +59,9 @@
                                                                        class: 'white-button' %>
           <% elsif User.google_oauth_available? %>
               <%= button_to 'Link Google',
-                            user_google_oauth2_omniauth_authorize_path,
+                            user_google_oauth2_omniauth_authorize_path(intent: 'link_profile'),
                             method: :post,
-                            params: { intent: 'link_profile', login_hint: current_user.email },
+                            params: { login_hint: current_user.email },
                             data: { turbo: false },
                             class: 'base-button' %>
           <% else %>
