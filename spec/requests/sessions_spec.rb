@@ -6,7 +6,7 @@ RSpec.describe 'Sessions' do
   end
 
   describe 'POST /sign_in' do
-    it 'redirects to Google Workspace when all accessible accounts enforce force-sso' do
+    it 'renders a Google Workspace POST form when all accessible accounts require SSO' do
       # Arrange
       account = create(:account)
       create(:account_config, account:, key: AccountConfig::FORCE_SSO_AUTH_KEY, value: true)
@@ -20,8 +20,10 @@ RSpec.describe 'Sessions' do
       post user_session_path, params: { user: { email: user.email, password: 'Password123!' } }
 
       # Assert
-      expect(response).to redirect_to(user_google_oauth2_omniauth_authorize_path(account_id: account.id,
-                                                                                 login_hint: user.email))
+      expect(response).to have_http_status(:unprocessable_content)
+      form = Nokogiri::HTML(response.body).at_css('form[action="/auth/google_oauth2"][method="post"]')
+      expect(form.at_css('input[name="account_id"]')['value']).to eq(account.id.to_s)
+      expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
     end
   end
 
@@ -153,8 +155,10 @@ RSpec.describe 'Sessions' do
       post select_account_path(secure_account), params: { redirect_to: templates_path }
 
       # Assert
-      expect(response).to redirect_to(user_google_oauth2_omniauth_authorize_path(account_id: secure_account.id,
-                                                                                 login_hint: user.email))
+      expect(response).to have_http_status(:unprocessable_content)
+      form = Nokogiri::HTML(response.body).at_css('form[action="/auth/google_oauth2"][method="post"]')
+      expect(form.at_css('input[name="account_id"]')['value']).to eq(secure_account.id.to_s)
+      expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
     end
 
     it 'rejects linking when the Google email differs from the signed in profile email' do

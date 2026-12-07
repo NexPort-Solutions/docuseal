@@ -53,6 +53,7 @@ RSpec.describe 'Dashboard memberships' do
     it 'requires Google sign-in before switching into a force-sso account from a local session' do
       # Arrange
       create(:account_config, account: secondary_account, key: AccountConfig::FORCE_SSO_AUTH_KEY, value: true)
+      allow(User).to receive(:google_oauth_available?).and_return(true)
       sign_in(user)
 
       # Initial Assert
@@ -62,8 +63,11 @@ RSpec.describe 'Dashboard memberships' do
       post select_account_path(secondary_account), params: { redirect_to: templates_path }
 
       # Assert
-      expect(response).to redirect_to(user_google_oauth2_omniauth_authorize_path(account_id: secondary_account.id,
-                                                                                 login_hint: user.email))
+      expect(response).to have_http_status(:unprocessable_content)
+      form = Nokogiri::HTML(response.body).at_css('form[action="/auth/google_oauth2"][method="post"]')
+      expect(form.at_css('input[name="account_id"]')['value']).to eq(secondary_account.id.to_s)
+      expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
+      expect(user.reload.account).to eq(primary_account)
     end
   end
 end

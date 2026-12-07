@@ -12,10 +12,16 @@ class SessionsController < Devise::SessionsController
 
     if user.present? && !user.platform_admin? && force_sso_accounts.present? &&
        force_sso_accounts.size == user.accessible_accounts.size
-      return redirect_to user_google_oauth2_omniauth_authorize_path(
-        { account_id: force_sso_accounts.one? ? force_sso_accounts.first.id : nil, login_hint: email }.compact
-      ),
-                         alert: I18n.t('sign_in_with_google_workspace_for_your_division')
+      flash.now[:alert] = I18n.t('sign_in_with_google_workspace_for_your_division')
+
+      account_id = force_sso_accounts.first.id if force_sso_accounts.one?
+
+      return render(
+        'devise/sessions/google_workspace',
+        formats: [:html],
+        status: :unprocessable_content,
+        locals: { account_id:, login_hint: email }
+      )
     end
 
     if Docuseal.multitenant? && !User.exists?(email:)

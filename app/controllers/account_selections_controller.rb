@@ -7,12 +7,14 @@ class AccountSelectionsController < ApplicationController
     account = accessible_accounts.find(params[:account_id])
 
     if account.force_sso_auth? && !current_user.platform_admin? && !session[:google_sso_authenticated]
-      authorization_path = user_google_oauth2_omniauth_authorize_path(
-        account_id: account.id, login_hint: current_user.email
-      )
+      flash.now[:alert] = I18n.t('sign_in_with_google_workspace_for_your_division')
 
-      return redirect_to authorization_path,
-                         alert: I18n.t('sign_in_with_google_workspace_for_your_division')
+      return render(
+        'devise/sessions/google_workspace',
+        formats: [:html],
+        status: :unprocessable_content,
+        locals: { account_id: account.id, login_hint: current_user.email }
+      )
     end
 
     select_current_account!(account)

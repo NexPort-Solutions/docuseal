@@ -1,0 +1,8 @@
+<div class="max-w-lg mx-auto px-2">
+  <h1 class="text-4xl font-bold text-center mt-8"><%= t('sign_in') %></h1>
+  <% if User.omniauth_providers.include?(:google_oauth2) && User.google_oauth_available? %>
+    <%= render 'devise/sessions/google_workspace_form', account_id:, login_hint:, redir: nil %>
+  <% else %>
+    <p class="mt-4" role="status"><%= t('google_workspace_sign_in_failed') %></p>
+  <% end %>
+</div>
