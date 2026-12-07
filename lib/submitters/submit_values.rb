@@ -36,7 +36,9 @@ module Submitters
       if submitter.completed_at?
         is_last = Submissions.maybe_update_completed_at(submitter.submission)
 
-        ProcessSubmitterCompletionJob.perform_async('submitter_id' => submitter.id, 'is_last' => is_last)
+        ActiveRecord.after_all_transactions_commit do
+          ProcessSubmitterCompletionJob.perform_async('submitter_id' => submitter.id, 'is_last' => is_last)
+        end
       end
 
       submitter
@@ -72,13 +74,13 @@ module Submitters
       submitter
     end
 
-    def assign_completed_attributes(submitter, request, validate_required: true)
+    def assign_completed_attributes(submitter, request, validate_required: true, pending_verification_uuid: nil)
       submitter.completed_at = Time.current
       submitter.ip = request.remote_ip
       submitter.ua = request.user_agent
       submitter.timezone = request.params[:timezone]
 
-      submitter.values = merge_default_values(submitter)
+      submitter.values = merge_default_values(submitter, pending_verification_uuid:)
 
       required_field_uuids_acc = Set.new
 
@@ -93,6 +95,7 @@ module Submitters
 
       submitter.values = replace_current_date_placeholders(submitter)
 
+      required_field_uuids_acc.delete(pending_verification_uuid)
       required_field_uuids_acc.each do |uuid|
         next if submitter.values[uuid].present?
 
@@ -170,7 +173,7 @@ module Submitters
       end
     end
 
-    def merge_default_values(submitter, with_verification: true)
+    def merge_default_values(submitter, with_verification: true, pending_verification_uuid: nil)
       default_values = submitter.submission.template_fields.each_with_object({}) do |field, acc|
         next if field['submitter_uuid'] != submitter.uuid
 
@@ -185,8 +188,12 @@ module Submitters
         end
 
         if field['type'] == 'verification' && with_verification
+          next if field['uuid'] == pending_verification_uuid
+
           acc[field['uuid']] =
-            if submitter.submission_events.exists?(event_type: :complete_verification)
+            if submitter.submission_events.where(event_type: :complete_verification).any? do |event|
+                 event.data['field_uuid'].blank? || event.data['field_uuid'] == field['uuid']
+               end
               I18n.t(:verified, locale: :en)
             elsif field['required']
               raise ValidationError, 'ID Not Verified'
@@ -503,6 +510,7 @@ module Submitters
     def validate_value!(_value, field, _params, submitter, _request)
       raise ValidationError, 'Missing field' unless field
       raise ValidationError, 'Invalid field' if field['submitter_uuid'] != submitter.uuid
+      raise ValidationError, 'Invalid field' if field['type'] == 'verification'
 
       if field['readonly'] == true
         Rollbar.warning("Readonly field #{submitter.id}: #{field['uuid']}") if defined?(Rollbar)

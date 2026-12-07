@@ -11,6 +11,7 @@ class SubmitFormController < ApplicationController
   before_action :maybe_redirect_delegated, only: %i[show completed]
   before_action :maybe_render_locked_page, only: :show
   before_action :maybe_require_link_2fa, only: %i[show]
+  around_action :lock_verification_submission, only: :update
 
   CONFIG_KEYS = [].freeze
 
@@ -112,6 +113,13 @@ class SubmitFormController < ApplicationController
   end
 
   private
+
+  def lock_verification_submission(&)
+    fields = @submitter&.submission&.template_fields.presence || @submitter&.template&.fields
+    return yield unless fields.to_a.any? { |field| field['type'] == 'verification' }
+
+    @submitter.with_lock(&)
+  end
 
   def maybe_require_link_2fa
     return if Submitters::AuthorizedForForm.pass_link_2fa?(@submitter, current_user, request)

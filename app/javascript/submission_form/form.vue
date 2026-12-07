@@ -580,17 +580,12 @@
           />
           <VerificationStep
             v-else-if="currentField.type === 'verification'"
-            ref="currentStep"
             :key="currentField.uuid"
-            :locale="language?.toLowerCase() || browserLanguage"
-            :submitter="submitter"
             :empty-value-required-step="emptyValueRequiredStep"
             :field="currentField"
             :submitter-slug="submitterSlug"
             :fetch-options="fetchOptions"
-            :values="values"
-            @focus="scrollIntoField(currentField)"
-            @submit="!isSubmitting && submitStep()"
+            :authenticity-token="authenticityToken"
           />
         </div>
         <div
@@ -1667,7 +1662,7 @@ export default {
 
       const submitStepIndex = this.currentStep
 
-      const stepPromise = ['signature', 'phone', 'initials', 'payment', 'verification', 'kba'].includes(this.currentField.type)
+      const stepPromise = ['signature', 'phone', 'initials', 'payment', 'kba'].includes(this.currentField.type)
         ? this.$refs.currentStep.submit
         : () => Promise.resolve({})
 

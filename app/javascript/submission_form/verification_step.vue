@@ -19,210 +19,130 @@
   >
     {{ t('complete_all_required_fields_to_proceed_with_identity_verification') }}
   </div>
-  <div v-else>
-    <div v-if="errorMessage">
-      {{ errorMessage }}
-    </div>
-    <div
-      v-else-if="isLoading"
-      class="w-full flex space-x-2 justify-center mb-2"
+  <div
+    v-else
+    class="space-y-3"
+  >
+    <p
+      v-if="errorMessage"
+      role="alert"
     >
-      <IconInnerShadowTop
-        width="40"
-        class="animate-spin h-10"
-        aria-hidden="true"
-      />
-    </div>
-    <div v-else-if="redirectUrl">
+      {{ errorMessage }}
+    </p>
+    <template v-if="signingUrl">
       <a
-        :href="redirectUrl"
+        :href="signingUrl"
         target="_blank"
+        rel="noopener noreferrer"
         class="white-button w-full"
       >
-        {{ t('verify_id') }}
+        Sign with eID Easy (opens in a new tab)
       </a>
-    </div>
-    <div
-      ref="widgetContainer"
-    />
+      <button
+        type="button"
+        class="base-button w-full"
+        :disabled="isLoading"
+        @click="finish"
+      >
+        Check signature
+      </button>
+    </template>
+    <button
+      v-else
+      type="button"
+      class="base-button w-full"
+      :disabled="isLoading"
+      @click="start"
+    >
+      Prepare electronic signing
+    </button>
   </div>
 </template>
 
 <script>
 import MarkdownContent from './markdown_content'
-import { IconInnerShadowTop } from '@tabler/icons-vue'
-import phoneData from './phone_data'
 
 export default {
   name: 'VerificationStep',
-  components: {
-    MarkdownContent,
-    IconInnerShadowTop
-  },
+  components: { MarkdownContent },
   inject: ['baseUrl', 't'],
   props: {
-    modelValue: {
-      type: String,
-      required: false,
-      default: ''
-    },
-    submitter: {
-      type: Object,
-      required: true
-    },
     field: {
       type: Object,
       required: true
     },
     emptyValueRequiredStep: {
       type: Object,
-      required: false,
       default: null
-    },
-    values: {
-      type: Object,
-      required: true
-    },
-    locale: {
-      type: String,
-      required: false,
-      default: 'en'
     },
     submitterSlug: {
       type: String,
       required: true
     },
+    authenticityToken: {
+      type: String,
+      required: true
+    },
     fetchOptions: {
       type: Object,
-      required: false,
       default: () => ({})
     }
   },
-  emits: ['focus', 'submit', 'update:model-value', 'attached'],
   data () {
     return {
-      isCreatingCheckout: false,
-      isMathLoaded: false,
-      redirectUrl: '',
+      signingUrl: '',
       isLoading: false,
-      errorMessage: '',
-      eidEasyData: {}
+      errorMessage: ''
     }
   },
   computed: {
     isRequiredFieldEmpty () {
       return this.emptyValueRequiredStep && this.emptyValueRequiredStep[0] !== this.field
-    },
-    countryCode () {
-      const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-      const browserTz = browserTimeZone.split('/')[1]
-      const country = phoneData.find(([a, b, c, e, tz]) => tz.includes(browserTz))
-
-      return country?.[0] || this.browserCountry
-    },
-    browserCountry () {
-      return (navigator.language || navigator.userLanguage || 'en').split('-')[1]
-    },
-    widgetSettings () {
-      return {
-        clientId: this.eidEasyData.client_id,
-        docId: this.eidEasyData.doc_id,
-        language: this.locale,
-        countryCode: this.countryCode,
-        sandbox: ['demo.docuseal.tech'].includes(location.host),
-        enabledMethods: {
-          signature: this.eidEasyData.available_methods
-        },
-        selectedMethod: null,
-        enabledCountries: 'all',
-        onSuccess: (data) => {
-          this.$emit('submit')
-        },
-        onFail: (error) => {
-          console.error(error)
-        }
-      }
-    }
-  },
-  async mounted () {
-    if (!this.isRequiredFieldEmpty) {
-      this.isLoading = true
-
-      if (new URLSearchParams(window.location.search).get('submit') === 'true') {
-        this.$emit('submit')
-      } else {
-        Promise.all([
-          import('@eid-easy/eideasy-widget'),
-          this.start()
-        ]).finally(() => {
-          this.isLoading = false
-        })
-      }
     }
   },
   methods: {
     start () {
-      return fetch(this.baseUrl + `/api/identity_verification/${this.field.uuid}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          submitter_slug: this.submitterSlug,
-          redirect_url: document.location.href
-        }),
-        ...this.fetchOptions,
-        headers: { 'Content-Type': 'application/json', ...this.fetchOptions.headers }
-      }).then(async (resp) => {
-        this.eidEasyData = await resp.json()
+      return this.request('PUT', `/${encodeURIComponent(this.field.uuid)}`, (result) => {
+        this.signingUrl = result.signing_url
+      })
+    },
+    finish () {
+      return this.request('POST', '', (result) => {
+        window.location.assign(result.completed_path)
+      })
+    },
+    async request (method, suffix, onSuccess) {
+      this.isLoading = true
+      this.errorMessage = ''
 
-        if (this.eidEasyData.error) {
-          this.errorMessage = this.eidEasyData.error
+      try {
+        const response = await fetch(this.baseUrl + '/api/identity_verification' + suffix, {
+          ...this.fetchOptions,
+          method,
+          headers: {
+            ...this.fetchOptions.headers,
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': this.authenticityToken
+          },
+          body: JSON.stringify({
+            submitter_slug: this.submitterSlug,
+            field_uuid: this.field.uuid,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+          })
+        })
+        const result = await response.json()
 
+        if (!response.ok) {
+          if (response.status === 422) this.signingUrl = ''
+          this.errorMessage = result.error
           return
         }
 
-        if (this.eidEasyData.check_completed) {
-          this.$emit('submit')
-        }
-
-        if (this.eidEasyData.available_methods[0] === 'itsme-qes-signature' &&
-            this.eidEasyData.available_methods.length === 1) {
-          const redirectUrl = new URL('https://id.eideasy.com/sign_contract_external')
-
-          redirectUrl.searchParams.append('client_id', this.eidEasyData.client_id)
-          redirectUrl.searchParams.append('doc_id', this.eidEasyData.doc_id)
-          redirectUrl.searchParams.append('country', this.countryCode)
-          redirectUrl.searchParams.append('lang', this.locale)
-
-          this.redirectUrl = redirectUrl.toString()
-        } else if (this.$refs.widgetContainer) {
-          const eidEasyWidget = document.createElement('eideasy-widget')
-
-          for (const key in this.widgetSettings) {
-            eidEasyWidget[key] = this.widgetSettings[key]
-          }
-
-          this.$refs.widgetContainer.innerHTML = ''
-          this.$refs.widgetContainer.appendChild(eidEasyWidget)
-        }
-      })
-    },
-    async submit () {
-      const resp = await fetch(this.baseUrl + '/api/identity_verification', {
-        method: 'POST',
-        body: JSON.stringify({
-          submitter_slug: this.submitterSlug
-        }),
-        ...this.fetchOptions,
-        headers: { 'Content-Type': 'application/json', ...this.fetchOptions.headers }
-      })
-
-      if (resp.status === 404) {
-        throw new Error('Verification not completed yet')
-      }
-
-      if (resp.ok) {
-        return resp
-      } else {
-        throw new Error('Verification failed')
+        onSuccess(result)
+      } catch {
+        this.errorMessage = 'Electronic signing could not be reached. Try again.'
+      } finally {
+        this.isLoading = false
       }
     }
   }
