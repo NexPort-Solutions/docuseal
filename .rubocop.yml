@@ -28,7 +28,7 @@ Lint/MissingSuper:
   Enabled: false
 
 Metrics/ParameterLists:
-  Max: 10
+  Max: 12
 
 Metrics/MethodLength:
   Max: 30
@@ -49,6 +49,15 @@ Style/NumericPredicate:
   Enabled: false
 
 Style/MinMaxComparison:
+  Enabled: false
+
+Style/EmptyClassDefinition:
+  Enabled: false
+
+Style/OneClassPerFile:
+  Enabled: false
+
+Layout/MultilineMethodCallIndentation:
   Enabled: false
 
 Naming/PredicateMethod:
@@ -91,6 +100,22 @@ Rails/I18nLocaleTexts:
 
 Rails/FindEach:
   Enabled: false
+
+Rails/Exit:
+  Exclude:
+    - 'spec/rails_helper.rb'
+
+Rails/BulkChangeTable:
+  Exclude:
+    - 'db/migrate/20260411000100_add_oidc_fields_to_users.rb'
+    - 'db/migrate/20260224120000_add_pkce_to_doorkeeper_access_grants.rb'
+    - 'db/migrate/20251125194305_add_confirmable_to_users.rb'
+    - 'db/migrate/20250912090605_add_template_variables.rb'
+    - 'db/migrate/20250523121121_add_shared_link_to_templates.rb'
+    - 'db/migrate/20230915200635_add_devise_two_factor_to_users.rb'
+    - 'db/migrate/20230902171216_add_phone_and_name_to_submitters.rb'
+    - 'db/migrate/20230819113427_remove_user_first_last_name_not_null.rb'
+    - 'db/migrate/20230726062428_add_template_fields_to_submission.rb'
 
 Rails/SkipsModelValidations:
   Enabled: false

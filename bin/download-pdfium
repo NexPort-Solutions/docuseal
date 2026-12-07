@@ -1,35 +1,26 @@
 #!/bin/sh
 set -eu
 
-# Ubuntu CI uses glibc and the production Alpine image uses musl.
-version=7947
-case "${1:-}:$(uname -m)" in
-  glibc:x86_64)
-    asset=pdfium-linux-x64.tgz
-    checksum=f73d69d309fe1f33cc7269dcc99be31ec44e1cf608e31d7e2fcc6545fc2f9323
+# DocuSeal's PDFium build exports the raw annotation and form APIs used by lib/pdfium.rb.
+version=20260813
+arch=$(uname -m)
+case "$arch" in
+  x86_64)
+    checksum=c5c7dde243ecb66ab0819c8193515ef38ad53549fe260f3c2dfd93ea56eda2e7
     ;;
-  glibc:aarch64)
-    asset=pdfium-linux-arm64.tgz
-    checksum=4af22363364962975d823979d07769581a4ca5d9a0d4a4117a06e5bb6d2c8e2d
-    ;;
-  musl:x86_64)
-    asset=pdfium-linux-musl-x64.tgz
-    checksum=4fd8d95a629dfd5009f81ddb32b54b96e113d6fdc1c4801aae5e2fb37911c91b
-    ;;
-  musl:aarch64)
-    asset=pdfium-linux-musl-arm64.tgz
-    checksum=76f55178fa07db4bedf770f9322fd483368dccd0740084a7e874dc3a01c49385
+  aarch64)
+    checksum=64c4483449b1b4dccc696ad0c5c96e0b7f74dcc57b4f23c676b7a70671b0bbb5
     ;;
   *)
-    echo "Unsupported PDFium target: ${1:-missing libc} on $(uname -m)" >&2
+    echo "Unsupported PDFium architecture: $arch" >&2
     exit 1
     ;;
 esac
 
-destination=${2:?PDFium extraction directory is required}
+destination=${1:?PDFium extraction directory is required}
 archive=$(mktemp)
 trap 'rm -f "$archive"' EXIT
-wget -q -O "$archive" "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/$version/$asset"
+wget -q -O "$archive" "https://github.com/docusealco/pdfium-binaries/releases/download/$version/pdfium-musl-$arch.zip"
 printf '%s  %s\n' "$checksum" "$archive" | sha256sum -c
 mkdir -p "$destination"
-tar -xzf "$archive" -C "$destination"
+unzip -oq "$archive" -d "$destination"

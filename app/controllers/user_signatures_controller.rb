@@ -17,6 +17,12 @@ class UserSignaturesController < ApplicationController
       raise Submitters::MaliciousFileExtension, "File type '.#{extension}' is not allowed."
     end
 
+    extension = File.extname(file.original_filename).delete_prefix('.').downcase
+
+    if Submitters::DANGEROUS_EXTENSIONS.include?(extension)
+      raise Submitters::MaliciousFileExtension, "File type '.#{extension}' is not allowed."
+    end
+
     blob = ActiveStorage::Blob.create_and_upload!(io: file.open,
                                                   filename: file.original_filename,
                                                   content_type: file.content_type)

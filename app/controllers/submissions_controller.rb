@@ -3,7 +3,6 @@
 class SubmissionsController < ApplicationController
   before_action :load_template, only: %i[new create]
   authorize_resource :template, only: %i[new create]
-
   load_and_authorize_resource :submission, only: %i[show destroy]
 
   prepend_before_action :maybe_redirect_com, only: %i[show]
@@ -19,10 +18,10 @@ class SubmissionsController < ApplicationController
   def show
     @submission = Submissions.preload_with_pages(@submission)
 
-    unless @submission.submitters.all?(&:completed_at?)
+    unless @submission.completed_at?
       ActiveRecord::Associations::Preloader.new(
         records: [@submission],
-        associations: [submitters: :start_form_submission_events]
+        associations: [{ submitters: :start_form_submission_events }]
       ).call
     end
 
@@ -31,28 +30,21 @@ class SubmissionsController < ApplicationController
 
   def new
     raise CanCan::AccessDenied unless can_create_submission_from_template?(@template)
+
+    render :new, layout: 'plain'
   end
 
   def create
     raise CanCan::AccessDenied unless can_create_submission_from_template?(@template)
 
+    return redirect_to template_path(@template), alert: I18n.t('template_has_been_archived') if @template.archived_at?
+
     save_template_message(@template, params) if params[:save_message] == '1' && can?(:update, @template)
 
     [params.delete(:subject), params.delete(:body)] if params[:is_custom_message] != '1'
+    normalize_message_submitter_uuids!(params)
 
-    submissions =
-      if params[:emails].present?
-        Submissions.create_from_emails(template: @template,
-                                       user: current_user,
-                                       source: :invite,
-                                       mark_as_sent: params[:send_email] == '1',
-                                       emails: params[:emails],
-                                       params: params.merge('send_completed_email' => true))
-      elsif params[:submissions_json].present?
-        create_submissions_from_json(@template, params)
-      else
-        create_submissions(@template, submissions_params, params)
-      end
+    submissions = create_requested_submissions
 
     WebhookUrls.enqueue_events(submissions, 'submission.created')
 
@@ -85,6 +77,21 @@ class SubmissionsController < ApplicationController
   end
 
   private
+
+  def create_requested_submissions
+    if params[:emails].present?
+      Submissions.create_from_emails(template: @template,
+                                     user: current_user,
+                                     source: :invite,
+                                     mark_as_sent: params[:send_email] == '1',
+                                     emails: params[:emails],
+                                     params: params.merge('send_completed_email' => true))
+    elsif params[:submissions_json].present?
+      create_submissions_from_json(@template, params)
+    else
+      create_submissions(@template, submissions_params, params)
+    end
+  end
 
   def render_submission_error(message)
     render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
@@ -141,5 +148,24 @@ class SubmissionsController < ApplicationController
     else
       value
     end
+  end
+
+  def normalize_message_submitter_uuids!(params)
+    return if params[:request_email_per_submitter] == '1'
+
+    uuids = params[:email_message_submitter_uuids]
+
+    return if uuids.blank?
+    return if params[:subject].blank? && params[:body].blank?
+
+    params[:submitter_preferences] =
+      Array.wrap(uuids).index_with { { 'subject' => params[:subject], 'body' => params[:body] } }
+
+    params[:request_email_per_submitter] = '1'
+
+    params.delete(:subject)
+    params.delete(:body)
+
+    params
   end
 end

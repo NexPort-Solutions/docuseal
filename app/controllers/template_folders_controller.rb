@@ -18,11 +18,7 @@ class TemplateFoldersController < ApplicationController
                  .where(folder: [@template_folder, *(params[:q].present? ? @template_folder.subfolders : [])])
                  .preload(:author, :content_accesses, folder: :content_accesses)
 
-    @template_folders =
-      current_account.template_folders.where(id: content_scope.readable_folder_ids, parent_folder: @template_folder)
-
-    @template_folders = TemplateFolders.search(@template_folders, params[:q])
-    @template_folders = TemplateFolders.sort(@template_folders, current_account:, order: selected_order)
+    @template_folders = find_subfolders(content_scope)
 
     if @templates.exists?
       @templates = Templates.search(current_user, current_account, @templates, params[:q])
@@ -30,9 +26,11 @@ class TemplateFoldersController < ApplicationController
 
       limit = templates_page_size
 
-      @pagy, @templates = pagy_auto(@templates, limit:)
+      @pagy, @templates = pagy_auto(@templates.select_for_list, limit:)
 
-      load_related_submissions if params[:q].present? && @templates.blank?
+      if params[:q].present? && @templates.blank?
+        @related_submissions_pagy, @related_submissions = load_related_submissions(@template_folder)
+      end
     else
       @pagy, @template_folders = pagy(@template_folders, limit: FOLDERS_PER_PAGE)
 
@@ -89,6 +87,13 @@ class TemplateFoldersController < ApplicationController
 
   private
 
+  def find_subfolders(content_scope)
+    folders = current_account.template_folders.where(id: content_scope.readable_folder_ids,
+                                                     parent_folder: @template_folder)
+    folders = TemplateFolders.search(folders, params[:q])
+    TemplateFolders.sort(folders, current_account:, order: selected_order)
+  end
+
   def templates_page_size
     return TEMPLATES_PER_PAGE if @template_folders.size < 4
 
@@ -97,11 +102,10 @@ class TemplateFoldersController < ApplicationController
 
   def selected_order
     @selected_order ||=
-      if cookies.permanent[:dashboard_templates_order].blank? ||
-         (cookies.permanent[:dashboard_templates_order] == 'used_at' && can?(:manage, :countless))
+      if can?(:manage, :countless)
         'created_at'
       else
-        cookies.permanent[:dashboard_templates_order]
+        cookies.permanent[:dashboard_templates_order].presence || 'created_at'
       end
   end
 
@@ -133,20 +137,20 @@ class TemplateFoldersController < ApplicationController
     raise CanCan::AccessDenied unless can_create_template_in_folder?(authorization_folder)
   end
 
-  def load_related_submissions
-    @related_submissions =
+  def load_related_submissions(template_folder)
+    related_submissions =
       Submission.accessible_by(current_ability)
                 .where(archived_at: nil)
                 .where(template_id: current_account.templates.active
-                                                   .where(folder: [@template_folder, *@template_folder.subfolders])
+                                                   .where(folder: [template_folder, *template_folder.subfolders])
                                                    .select(:id))
                 .preload(:template_accesses, :created_by_user,
                          template: :author,
                          submitters: :start_form_submission_events)
 
-    @related_submissions = Submissions.search(current_user, current_account, @related_submissions, params[:q])
-                                      .order(id: :desc)
+    related_submissions = Submissions.search(current_user, current_account, related_submissions, params[:q])
+                                     .order(id: :desc)
 
-    @related_submissions_pagy, @related_submissions = pagy_auto(@related_submissions, limit: 5)
+    pagy_auto(related_submissions.select_for_list, limit: 5)
   end
 end

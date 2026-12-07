@@ -15,7 +15,19 @@ class UsersController < ApplicationController
         current_account.members.active.where.not(role: 'integration')
       end
 
-    @pagy, @users = pagy(@users.preload(:account_accesses).distinct.order(id: :desc))
+    @users = @users.preload(:account_accesses).distinct.order(id: :desc)
+
+    respond_to do |format|
+      format.html do
+        @pagy, @users = pagy(@users)
+      end
+
+      if can?(:manage, :download_users) && can?(:manage, current_account)
+        format.csv do
+          send_data Users.generate_csv(@users), filename: "users-#{Time.current.iso8601}.csv", type: 'text/csv'
+        end
+      end
+    end
   end
 
   def new; end

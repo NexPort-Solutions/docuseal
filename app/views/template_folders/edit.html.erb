@@ -1,4 +1,4 @@
-<%= render 'shared/turbo_modal_large', title: 'Edit Folder' do %>
+<%= render 'shared/turbo_modal_large', title: 'Edit Folder', force_modal: true do %>
   <% options = [%w[General general]] %>
   <% options << [t('permissions'), 'permissions'] if can_manage_content_permissions?(@template_folder) %>
 

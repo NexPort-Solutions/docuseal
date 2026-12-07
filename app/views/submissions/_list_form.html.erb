@@ -15,8 +15,8 @@
 
   <div id="list_form_buttons" class="hidden space-y-4">
     <div>
-      <%= render('submitters_order', f:, template:) if Accounts.can_send_emails?(current_account) %>
-      <%= render 'send_email', f:, template: %>
+      <%= render('submitters_order', f:, template:) if can_send_emails %>
+      <%= render 'send_email', f:, template:, can_send_emails:, viewer_submitter_uuids: %>
       <%= render 'extra_fields', f: %>
     </div>
     <div class="form-control">

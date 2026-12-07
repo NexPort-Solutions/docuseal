@@ -66,12 +66,12 @@ class ContentAccessesController < ApplicationController
     params.require(:content_access)
           .permit(:user_id, :securable_type, :securable_id, :template_permission, :submission_permission)
           .tap do |attrs|
-            unless attrs[:template_permission].in?(ContentAccess::TEMPLATE_PERMISSIONS)
-              attrs[:template_permission] = ContentAccess::INHERIT_PERMISSION
-            end
-            unless attrs[:submission_permission].in?(ContentAccess::SUBMISSION_PERMISSIONS)
-              attrs[:submission_permission] = ContentAccess::INHERIT_PERMISSION
-            end
+      unless attrs[:template_permission].in?(ContentAccess::TEMPLATE_PERMISSIONS)
+        attrs[:template_permission] = ContentAccess::INHERIT_PERMISSION
+      end
+      unless attrs[:submission_permission].in?(ContentAccess::SUBMISSION_PERMISSIONS)
+        attrs[:submission_permission] = ContentAccess::INHERIT_PERMISSION
+      end
     end
   end
 end

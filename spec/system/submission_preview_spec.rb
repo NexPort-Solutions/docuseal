@@ -27,6 +27,7 @@ RSpec.describe 'Submission Preview' do
                                            value: { 'host' => 'smtp.example.test', 'port' => 587 })
 
           submission.submitters.each { |s| s.update(completed_at: 1.day.ago) }
+          Submissions.maybe_update_completed_at(submission)
 
           visit submissions_preview_path(slug: submission.slug)
         end
@@ -48,6 +49,7 @@ RSpec.describe 'Submission Preview' do
 
       it "doesn't display the email form if SMTP is not configured" do
         submission.submitters.each { |s| s.update(completed_at: 1.day.ago) }
+        Submissions.maybe_update_completed_at(submission)
 
         visit submissions_preview_path(slug: submission.slug)
 

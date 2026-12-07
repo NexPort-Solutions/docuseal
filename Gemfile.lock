@@ -1,11 +1,3 @@
-GIT
-  remote: https://github.com/trilogy-libraries/trilogy.git
-  revision: 3963d490459df7a2b5bedb42424c3285f25eab22
-  glob: contrib/ruby/*.gemspec
-  specs:
-    trilogy (2.10.0)
-      bigdecimal
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -162,10 +154,6 @@ GEM
       bigdecimal
       rexml
     crass (1.0.8)
-    css_parser (3.4.0)
-      addressable
-      base64
-      ssrf_filter (~> 1.5)
     csv (3.3.5)
     csv-safe (3.3.1)
       csv (~> 3.0)
@@ -275,12 +263,11 @@ GEM
     hashdiff (1.2.1)
     hashie (5.1.0)
       logger
-    hexapdf (1.5.0)
+    hexapdf (1.7.0)
       cmdparse (~> 3.0, >= 3.0.3)
       geom2d (~> 0.4, >= 0.4.1)
       openssl (>= 2.2.1)
       strscan (>= 3.1.2)
-    htmlentities (4.4.2)
     i18n (1.14.8)
       concurrent-ruby (~> 1.0)
     image_processing (2.0.3)
@@ -394,8 +381,9 @@ GEM
     orm_adapter (0.5.0)
     os (1.1.4)
     package_json (0.2.0)
-    pagy (43.2.8)
+    pagy (43.6.3)
       json
+      uri
       yaml
     parallel (1.27.0)
     parser (3.3.10.1)
@@ -408,14 +396,6 @@ GEM
     pg (1.6.3-x86_64-linux-musl)
     pp (0.6.3)
       prettyprint
-    premailer (1.27.0)
-      addressable
-      css_parser (>= 1.19.0)
-      htmlentities (>= 4.0.0)
-    premailer-rails (1.12.0)
-      actionmailer (>= 3)
-      net-smtp
-      premailer (~> 1.7, >= 1.7.9)
     pretender (0.6.0)
       actionpack (>= 7.1)
     prettyprint (0.2.0)
@@ -430,7 +410,7 @@ GEM
       date
       stringio
     public_suffix (7.0.2)
-    puma (7.2.4)
+    puma (8.1.4)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -486,7 +466,7 @@ GEM
       erb
       psych (>= 4.0.0)
       tsort
-    redis-client (0.26.4)
+    redis-client (0.31.0)
       connection_pool
     regexp_parser (2.11.3)
     reline (0.6.3)
@@ -525,15 +505,15 @@ GEM
       rspec-mocks (~> 3.13)
       rspec-support (~> 3.13)
     rspec-support (3.13.6)
-    rubocop (1.82.1)
+    rubocop (1.86.2)
       json (~> 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
-      parallel (~> 1.10)
+      parallel (>= 1.10)
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
       regexp_parser (>= 2.9.3, < 3.0)
-      rubocop-ast (>= 1.48.0, < 2.0)
+      rubocop-ast (>= 1.49.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
     rubocop-ast (1.49.0)
@@ -568,12 +548,12 @@ GEM
       rack-proxy (>= 0.6.1)
       railties (>= 5.2)
       semantic_range (>= 2.3.0)
-    sidekiq (8.1.0)
+    sidekiq (8.1.8)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
       logger (>= 1.7.0)
       rack (>= 3.2.0)
-      redis-client (>= 0.26.0)
+      redis-client (>= 0.29.0)
     signet (0.21.0)
       addressable (~> 2.8)
       faraday (>= 0.17.5, < 3.a)
@@ -594,7 +574,6 @@ GEM
     sqlite3 (2.9.0-arm64-darwin)
     sqlite3 (2.9.0-x86_64-linux-gnu)
     sqlite3 (2.9.0-x86_64-linux-musl)
-    ssrf_filter (1.6.0)
     stringio (3.2.0)
     strip_attributes (2.0.1)
       activemodel (>= 3.0, < 9.0)
@@ -602,6 +581,8 @@ GEM
     thor (1.5.0)
     timeout (0.6.1)
     trailblazer-option (0.1.2)
+    trilogy (2.10.0)
+      bigdecimal
     tsort (0.2.0)
     turbo-rails (2.0.21)
       actionpack (>= 7.1.0)
@@ -635,7 +616,7 @@ GEM
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
     webrick (1.9.2)
-    websocket-driver (0.9.1)
+    websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
@@ -652,6 +633,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
+  addressable
   annotaterb
   arabic-letter-connector
   aws-sdk-s3
@@ -678,7 +660,7 @@ DEPENDENCIES
   faraday-follow_redirects
   foreman
   google-cloud-storage
-  hexapdf
+  hexapdf (~> 1.7.0)
   image_processing (= 2.0.3)
   jwt
   letter_opener_web
@@ -688,12 +670,11 @@ DEPENDENCIES
   omniauth-google-oauth2
   omniauth-rails_csrf_protection
   onnxruntime
-  pagy
+  pagy (~> 43.6.1)
   pg
-  premailer-rails
   pretender
   pry-rails
-  puma (~> 7.2, >= 7.2.1)
+  puma (~> 8.0, >= 8.0.2)
   rack
   rails (~> 8.1, >= 8.1.4.1)
   rails-i18n
@@ -701,23 +682,24 @@ DEPENDENCIES
   rouge
   rqrcode
   rspec-rails
-  rubocop
+  rubocop (~> 1.86.0)
   rubocop-performance
   rubocop-rails
   rubocop-rspec
   ruby-vips
   rubyXL
   shakapacker
-  sidekiq
+  sidekiq (~> 8.1.6)
   simplecov
   sqlite3
   strip_attributes
-  trilogy!
+  trilogy
   turbo-rails
   twitter_cldr
   tzinfo-data
   web-console
   webmock
+  websocket-driver (>= 0.9.2)
 
 RUBY VERSION
   ruby 4.0.10

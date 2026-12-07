@@ -1,11 +1,19 @@
 # frozen_string_literal: true
 
 class TemplatesUploadsController < ApplicationController
+  before_action only: :create do
+    current_account.default_template_folder if current_user.account_admin_for?(current_account)
+  end
+
   load_and_authorize_resource :template, parent: false
 
   layout 'plain'
 
-  def show; end
+  def show
+    url_uri = Addressable::URI.parse(params[:url].to_s)
+
+    redirect_to root_path if url_uri.normalized_scheme != 'https' || url_uri.host.blank?
+  end
 
   def create
     url_params = create_file_params_from_url if params[:url].present?

@@ -4,6 +4,7 @@ source 'https://rubygems.org'
 
 ruby '4.0.10'
 
+gem 'addressable'
 gem 'arabic-letter-connector', require: false
 gem 'aws-sdk-s3', require: false
 gem 'aws-sdk-secretsmanager', require: false
@@ -19,7 +20,7 @@ gem 'email_typo'
 gem 'faraday'
 gem 'faraday-follow_redirects'
 gem 'google-cloud-storage', require: false
-gem 'hexapdf'
+gem 'hexapdf', '~> 1.7.0'
 gem 'image_processing', '2.0.3'
 gem 'jwt', require: false
 gem 'lograge'
@@ -28,11 +29,10 @@ gem 'oj'
 gem 'omniauth-google-oauth2'
 gem 'omniauth-rails_csrf_protection'
 gem 'onnxruntime', require: false
-gem 'pagy'
+gem 'pagy', '~> 43.6.1'
 gem 'pg', require: false
-gem 'premailer-rails'
 gem 'pretender'
-gem 'puma', '~> 7.2', '>= 7.2.1', require: false
+gem 'puma', '~> 8.0', '>= 8.0.2', require: false
 gem 'rack'
 gem 'rails', '~> 8.1', '>= 8.1.4.1'
 gem 'rails-i18n'
@@ -42,13 +42,14 @@ gem 'rqrcode', require: false
 gem 'ruby-vips'
 gem 'rubyXL', require: false
 gem 'shakapacker'
-gem 'sidekiq'
+gem 'sidekiq', '~> 8.1.6'
 gem 'sqlite3', require: false
 gem 'strip_attributes'
-gem 'trilogy', github: 'trilogy-libraries/trilogy', glob: 'contrib/ruby/*.gemspec', require: false
+gem 'trilogy', require: false
 gem 'turbo-rails'
 gem 'twitter_cldr', require: false
 gem 'tzinfo-data'
+gem 'websocket-driver', '>= 0.9.2', require: false
 
 group :development, :test do
   gem 'better_html'
@@ -59,7 +60,7 @@ group :development, :test do
   gem 'faker'
   gem 'pry-rails'
   gem 'rspec-rails'
-  gem 'rubocop', require: false
+  gem 'rubocop', '~> 1.86.0', require: false
   gem 'rubocop-performance', require: false
   gem 'rubocop-rails', require: false
   gem 'rubocop-rspec', require: false
