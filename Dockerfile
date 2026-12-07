@@ -1,3 +1,5 @@
+FROM node:22-alpine3.23@sha256:6868d4695b947ee120bffaa463fecd68cde370d7bfec92955e7c8ac576b4f475 AS node-toolchain
+
 FROM ruby:4.0.10-alpine3.23@sha256:98c61bdf3fb06b4a50271f080052578650ad164b51ca1323aa1dd3ccf5686297 AS ruby-base
 
 # Apply Alpine security fixes newer than the pinned Ruby base image.
@@ -58,11 +60,17 @@ COPY --chown=docuseal:docuseal ./Gemfile ./Gemfile.lock ./
 
 RUN apk add --no-cache build-base git && bundle install && apk del --no-cache build-base git && rm -rf ~/.bundle /usr/local/bundle/cache && ruby -e "puts Dir['/usr/local/bundle/**/{spec,rdoc,resources/shared,resources/collation,resources/locales}']" | xargs rm -rf && ln -sf /usr/lib/libonnxruntime.so.1 $(ruby -e "print Dir[Gem::Specification.find_by_name('onnxruntime').gem_dir + '/vendor/*.so'].first")
 
-FROM runtime-gems AS webpack
+FROM runtime-gems AS node-build
+
+COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-toolchain /opt/yarn-v1.22.22 /opt/yarn-v1.22.22
+
+RUN ln -s /opt/yarn-v1.22.22/bin/yarn /usr/local/bin/yarn && \
+    apk add --no-cache git build-base
+
+FROM node-build AS webpack
 
 ENV NODE_ENV=production
-
-RUN apk add --no-cache nodejs yarn git build-base
 
 COPY ./package.json ./yarn.lock ./
 
@@ -81,6 +89,23 @@ COPY ./app/javascript ./app/javascript
 COPY ./app/views ./app/views
 
 RUN ruby ./bin/shakapacker
+
+FROM node-build AS test
+
+ENV RAILS_ENV=test
+ENV NODE_ENV=test
+ENV BUNDLE_WITHOUT=""
+ENV BROWSER_PATH=/usr/bin/chromium
+
+RUN apk add --no-cache chromium && bundle install --jobs 4 --retry 4
+
+COPY ./package.json ./yarn.lock ./
+RUN yarn install --frozen-lockfile --network-timeout 1000000
+
+COPY . .
+COPY --from=download /pdfium-linux/lib/libpdfium.so /usr/lib/libpdfium.so
+COPY --from=download /fonts/GoNotoKurrent-Regular.ttf /fonts/GoNotoKurrent-Bold.ttf /fonts/DancingScript-Regular.otf /fonts/
+COPY --from=download /model.onnx /app/tmp/model.onnx
 
 FROM runtime-gems AS app
 

@@ -118,7 +118,7 @@ export default {
       const browserTz = browserTimeZone.split('/')[1]
       const country = phoneData.find(([a, b, c, e, tz]) => tz.includes(browserTz))
 
-      return country[0]
+      return country?.[0] || this.browserCountry
     },
     browserCountry () {
       return (navigator.language || navigator.userLanguage || 'en').split('-')[1]
