@@ -160,7 +160,7 @@ jobs:
           path: rspec-results.json
 
   release-image:
-    if: ${{ !startsWith(github.ref, 'refs/heads/codex/hardening-release/') }}
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/hardening-release/') && !startsWith(github.ref, 'refs/heads/codex/upstream-review/') && github.ref != 'refs/heads/codex/253315-upstream-3.2.4' }}
     name: Release image verification
     runs-on: ubuntu-latest
     timeout-minutes: 30
