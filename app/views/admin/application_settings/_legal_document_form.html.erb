@@ -1,0 +1,50 @@
+<% title = t("legal_documents.#{key}") %>
+<% error = @legal_document_error if @invalid_legal_document == key %>
+<% body = error && !@legal_document_draft.nil? ? @legal_document_draft : LegalDocuments.fetch(key) %>
+<% body_id = "#{key}_body" %>
+<% editor_description = "#{key}_instructions" %>
+<% editor_description += " #{key}_error" if error %>
+<section id="<%= key %>" class="border-t border-base-content/20 mt-8 pt-5">
+  <h2 class="text-2xl font-semibold mb-3"><%= title %></h2>
+  <% if @saved_legal_document == key %>
+    <p class="mb-3" role="status"><%= t('changes_have_been_saved') %></p>
+  <% end %>
+  <%= form_with url: admin_application_settings_legal_document_path(document: key), method: :patch, class: 'space-y-4' do %>
+    <p id="<%= "#{key}_instructions" %>"><%= t('legal_documents.publish_help') %></p>
+    <% if error %>
+      <p id="<%= "#{key}_error" %>" class="text-error" role="alert"><%= error %></p>
+    <% end %>
+    <html-editor data-legal-document data-invalid-link-message="<%= t('legal_documents.invalid_link') %>"
+                 data-max-bytes="<%= LegalDocuments::MAX_BYTES %>">
+      <p data-role="legal-document-size-error" class="text-error mb-2" role="alert" hidden><%= t('legal_documents.too_large') %></p>
+      <template data-target="html-editor.linkTooltipTemplate">
+        <div class="hidden absolute z-50 flex flex-wrap gap-2 items-center rounded-lg bg-base-100 border border-base-content/20 p-2 shadow" contenteditable="false">
+          <input type="text" aria-label="<%= t('legal_documents.link_address') %>" class="base-input max-w-full" autocomplete="off">
+          <button type="button" data-role="link-save" class="base-button"><%= t('save') %></button>
+          <button type="button" data-role="link-remove" class="base-button"><%= t('remove') %></button>
+        </div>
+      </template>
+      <div class="border border-base-content/20 rounded-2xl">
+        <%= render 'personalization_settings/editor_toolbar', editor_tag: 'html-editor' %>
+        <div class="flex flex-wrap gap-2 px-2 py-1 border-b">
+          <% { 'heading' => 'heading', 'bulletList' => 'bullet_list', 'orderedList' => 'numbered_list' }.each do |command, label| %>
+            <button type="button" class="btn btn-sm btn-ghost" data-action="click:html-editor#<%= command %>"><%= t("legal_documents.#{label}") %></button>
+          <% end %>
+        </div>
+        <div data-target="html-editor.editorElement"></div>
+        <%= text_area_tag 'legal_document[body]', body,
+                          id: body_id, rows: 8, class: 'base-textarea w-full',
+                          aria: { label: title, describedby: editor_description, invalid: (true if error) },
+                          data: { target: 'html-editor.textarea' } %>
+      </div>
+    </html-editor>
+    <div class="flex flex-wrap gap-3 items-center">
+      <%= button_tag button_title(title: t('legal_documents.save_document', document: title), disabled_with: t('saving')), class: 'base-button' %>
+      <%= link_to (key == GlobalConfig::PRIVACY_POLICY_KEY ? privacy_policy_path : terms_of_use_path),
+                  class: 'link', target: '_blank', rel: 'noopener noreferrer' do %>
+        <%= t('legal_documents.view_document', document: title) %>
+        <span class="sr-only"><%= t('legal_documents.opens_new_tab') %></span>
+      <% end %>
+    </div>
+  <% end %>
+</section>

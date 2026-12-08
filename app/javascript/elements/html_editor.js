@@ -112,6 +112,17 @@ const DROP_ATTRS = [
 ]
 
 const SAFE_URL_REGEXP = /^(?:https?:\/\/|data:image\/|blob:|mailto:|tel:|\{|#)/i
+const LEGAL_URL_REGEXP = /^(?:https?:\/\/|mailto:|#|\/(?!\/))/i
+const LEGAL_EXTENSIONS = [
+  'paragraph', 'heading', 'blockquote', 'orderedList', 'bulletList', 'listItem',
+  'link', 'bold', 'italic', 'underline', 'strike'
+]
+
+function legalHref (value) {
+  const href = value?.trim() || ''
+
+  return LEGAL_URL_REGEXP.test(href) && !/[\s\\]|\p{Cc}/u.test(href) ? href : null
+}
 
 function isSafeAttr (name, value) {
   const lowerName = name.toLowerCase()
@@ -164,7 +175,8 @@ function collectSpanDomAttrs (dom) {
   return result
 }
 
-function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, DecorationSet }) {
+function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, DecorationSet }, legalDocument) {
+  const blockAttributes = legalDocument ? () => ({ htmlAttrs: {} }) : collectDomAttrs
   const blockNode = (name, tag, content, extra = {}) => Node.create({
     name,
     group: 'block',
@@ -174,7 +186,7 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
       return { htmlAttrs: { default: {} } }
     },
     parseHTML () {
-      return [{ tag, getAttrs: collectDomAttrs }]
+      return [{ tag, getAttrs: blockAttributes }]
     },
     renderHTML ({ node }) {
       return [tag, node.attrs.htmlAttrs, 0]
@@ -241,9 +253,9 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
       }
     },
     parseHTML () {
-      return [1, 2, 3, 4, 5, 6].map((level) => ({
+      return (legalDocument ? [2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6]).map((level) => ({
         tag: `h${level}`,
-        getAttrs: (dom) => ({ ...collectDomAttrs(dom), level })
+        getAttrs: (dom) => ({ ...blockAttributes(dom), level })
       }))
     },
     renderHTML ({ node }) {
@@ -334,7 +346,16 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
       return { htmlAttrs: { default: {} } }
     },
     parseHTML () {
-      return [{ tag: 'a', getAttrs: collectDomAttrs }]
+      return [{
+        tag: 'a',
+        getAttrs: (dom) => {
+          if (!legalDocument) return collectDomAttrs(dom)
+
+          const href = legalHref(dom.getAttribute('href'))
+
+          return href ? { htmlAttrs: { href } } : false
+        }
+      }]
     },
     renderHTML ({ mark }) {
       return ['a', mark.attrs.htmlAttrs, 0]
@@ -342,6 +363,8 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
     addCommands () {
       return {
         setLink: ({ href }) => ({ editor, commands }) => {
+          if (legalDocument && !legalHref(href)) return false
+
           const htmlAttrs = { ...(editor.getAttributes('link').htmlAttrs || {}), href }
 
           return commands.setMark('link', { htmlAttrs })
@@ -393,7 +416,18 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
     }
   })
 
-  return [
+  const listContent = legalDocument ? 'listItem+' : '(listItem | block)+'
+  const listItem = blockNode('listItem', 'li', 'block+', { group: null })
+  const legalListItem = listItem.extend({
+    content: 'paragraph block*',
+    addKeyboardShortcuts () {
+      return {
+        Enter: () => this.editor.commands.splitListItem('listItem') || this.editor.commands.liftListItem('listItem')
+      }
+    }
+  })
+
+  const extensions = [
     blockNode('paragraph', 'p', 'inline*'),
     Heading,
     blockNode('section', 'section'),
@@ -404,9 +438,9 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
     blockNode('center', 'center'),
     blockNode('blockquote', 'blockquote'),
     blockNode('pre', 'pre'),
-    blockNode('orderedList', 'ol', '(listItem | block)+'),
-    blockNode('bulletList', 'ul', '(listItem | block)+'),
-    blockNode('listItem', 'li', 'block+', { group: null }),
+    blockNode('orderedList', 'ol', listContent),
+    blockNode('bulletList', 'ul', listContent),
+    legalDocument ? legalListItem : listItem,
     blockNode('table', 'table', '(colgroup | tableHead | tableBody | tableFoot | tableRow)+'),
     blockNode('tableHead', 'thead', 'tableRow+', { group: null }),
     blockNode('tableBody', 'tbody', 'tableRow+', { group: null }),
@@ -442,6 +476,8 @@ function buildExtensions ({ Node, Mark, Extension, Plugin, Decoration, Decoratio
     attrsMark('superscript', 'sup'),
     VariableHighlight
   ]
+
+  return legalDocument ? extensions.filter(extension => LEGAL_EXTENSIONS.includes(extension.name)) : extensions
 }
 
 export default actionable(targetable(class extends HTMLElement {
@@ -458,27 +494,32 @@ export default actionable(targetable(class extends HTMLElement {
   async connectedCallback () {
     if (!this.textarea || !this.editorElement) return
 
-    this.textarea.style.display = 'none'
+    const legalDocument = this.hasAttribute('data-legal-document')
+    const sizeError = this.querySelector('[data-role="legal-document-size-error"]')
     this.adjustShortcutsForPlatform()
 
     const tiptap = await loadTiptap()
+    if (!this.isConnected || this.editor) return
 
     const { Editor, Extension, Document, Text, HardBreak, UndoRedo, Gapcursor, Dropcursor } = tiptap
 
     this.emailDocument = new DOMParser().parseFromString(this.textarea.value, 'text/html')
 
-    const shadow = this.editorElement.attachShadow({ mode: 'open' })
+    const shadow = this.editorElement.shadowRoot || this.editorElement.attachShadow({ mode: 'open' })
+    shadow.replaceChildren()
 
     shadow.adoptedStyleSheets = [editorStylesheet]
 
-    this.emailDocument.head.querySelectorAll('style').forEach((style) => {
-      shadow.appendChild(style.cloneNode(true))
-    })
+    if (!legalDocument) {
+      this.emailDocument.head.querySelectorAll('style').forEach((style) => {
+        shadow.appendChild(style.cloneNode(true))
+      })
+    }
 
     const container = document.createElement('div')
     const bodyStyle = this.emailDocument.body.getAttribute('style')
 
-    if (bodyStyle) container.setAttribute('style', bodyStyle)
+    if (bodyStyle && !legalDocument) container.setAttribute('style', bodyStyle)
 
     shadow.appendChild(container)
 
@@ -502,14 +543,20 @@ export default actionable(targetable(class extends HTMLElement {
         UndoRedo,
         Gapcursor,
         Dropcursor,
-        ...buildExtensions(tiptap),
+        ...buildExtensions(tiptap, legalDocument),
         LinkShortcut
       ],
       content: this.emailDocument.body.innerHTML,
       injectCSS: false,
       editorProps: {
         attributes: {
-          dir: 'auto'
+          dir: 'auto',
+          ...(legalDocument && {
+            role: 'textbox',
+            'aria-label': this.textarea.getAttribute('aria-label'),
+            'aria-multiline': 'true',
+            'aria-invalid': this.textarea.getAttribute('aria-invalid') || 'false'
+          })
         },
         handleDOMEvents: {
           click: (_, event) => {
@@ -520,25 +567,70 @@ export default actionable(targetable(class extends HTMLElement {
         }
       },
       onUpdate: ({ editor }) => {
-        this.emailDocument.body.innerHTML = editor.getHTML()
-
-        this.textarea.value = this.emailDocument.documentElement.outerHTML
+        if (legalDocument) {
+          this.textarea.value = editor.getHTML()
+          sizeError.hidden = true
+        } else {
+          this.emailDocument.body.innerHTML = editor.getHTML()
+          this.textarea.value = this.emailDocument.documentElement.outerHTML
+        }
         this.textarea.dispatchEvent(new Event('input', { bubbles: true }))
       },
       onSelectionUpdate: ({ editor }) => {
         this.updateToolbarState()
-        this.handleLinkTooltip(editor)
+        if (this.linkTooltip) this.handleLinkTooltip(editor)
       },
       onBlur: () => {
         setTimeout(() => {
-          if (!this.linkTooltip.tooltip.contains(document.activeElement)) {
+          if (this.linkTooltip && !this.linkTooltip.tooltip.contains(document.activeElement)) {
             this.linkTooltip.hide()
           }
         }, 0)
       }
     })
 
-    this.linkTooltip = new LinkTooltip(this, this.editor, this.linkTooltipTemplate)
+    this.linkTooltip = new LinkTooltip(this, this.editor, this.linkTooltipTemplate, legalDocument
+      ? { normalizeUrl: legalHref, invalidUrlMessage: this.dataset.invalidLinkMessage }
+      : undefined)
+    this.textarea.style.display = 'none'
+    if (legalDocument) {
+      this.legalForm = this.textarea.form
+      this.validateSize = (event) => {
+        const bytes = new TextEncoder().encode(this.textarea.value).length
+
+        if (bytes <= Number(this.dataset.maxBytes)) return
+
+        event.preventDefault()
+        sizeError.hidden = false
+      }
+      this.legalForm.addEventListener('submit', this.validateSize)
+
+      const descriptions = this.textarea.getAttribute('aria-describedby').split(' ')
+        .map(id => document.getElementById(id)).filter(Boolean)
+      if ('ariaDescribedByElements' in this.editor.view.dom) {
+        this.editor.view.dom.ariaDescribedByElements = descriptions
+      }
+
+      const focusStyles = new CSSStyleSheet()
+      focusStyles.replaceSync('.ProseMirror:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }')
+      shadow.adoptedStyleSheets = [editorStylesheet, focusStyles]
+      this.updateToolbarState()
+    }
+  }
+
+  heading () {
+    this.editor?.chain().focus().toggleNode('heading', 'paragraph', { level: 2 }).run()
+    this.updateToolbarState()
+  }
+
+  bulletList () {
+    this.editor?.chain().focus().toggleList('bulletList', 'listItem').run()
+    this.updateToolbarState()
+  }
+
+  orderedList () {
+    this.editor?.chain().focus().toggleList('orderedList', 'listItem').run()
+    this.updateToolbarState()
   }
 
   adjustShortcutsForPlatform () {
@@ -596,10 +688,20 @@ export default actionable(targetable(class extends HTMLElement {
   }
 
   updateToolbarState () {
+    if (!this.editor) return
+
     this.boldButton.classList.toggle('bg-base-200', this.editor.isActive('bold'))
     this.italicButton.classList.toggle('bg-base-200', this.editor.isActive('italic'))
     this.underlineButton.classList.toggle('bg-base-200', this.editor.isActive('underline'))
     this.linkButton.classList.toggle('bg-base-200', this.editor.isActive('link'))
+    if (this.hasAttribute('data-legal-document')) {
+      this.querySelectorAll('[data-action^="click:html-editor#"]').forEach(button => {
+        const command = button.dataset.action.split('#').pop()
+        if (['bold', 'italic', 'underline', 'heading', 'bulletList', 'orderedList'].includes(command)) {
+          button.setAttribute('aria-pressed', String(this.editor.isActive(command)))
+        }
+      })
+    }
   }
 
   handleLinkTooltip (editor) {
@@ -658,10 +760,14 @@ export default actionable(targetable(class extends HTMLElement {
   }
 
   disconnectedCallback () {
+    this.legalForm?.removeEventListener('submit', this.validateSize)
     this.linkTooltip?.hide()
+    this.linkTooltip?.tooltip.remove()
+    this.linkTooltip = null
 
     if (this.editor) {
       this.editor.destroy()
+      this.editor = null
     }
   }
 }))

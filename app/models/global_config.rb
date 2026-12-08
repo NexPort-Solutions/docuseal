@@ -16,7 +16,9 @@
 #
 class GlobalConfig < ApplicationRecord
   CONFIG_KEYS = [
-    ENABLE_MCP_KEY = 'enable_mcp'
+    ENABLE_MCP_KEY = 'enable_mcp',
+    PRIVACY_POLICY_KEY = 'privacy_policy',
+    TERMS_OF_USE_KEY = 'terms_of_use'
   ].freeze
 
   serialize :value, coder: JSON

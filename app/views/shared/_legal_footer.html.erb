@@ -1,0 +1,20 @@
+<% links = { privacy_policy: privacy_policy_path, terms_of_use: terms_of_use_path, about: about_path } %>
+<% open_in_new_tab = local_assigns[:open_in_new_tab] %>
+<footer class="mx-auto max-w-6xl px-4 py-4 mt-6">
+  <nav aria-label="<%= t('legal_documents.footer_navigation') %>">
+    <ul class="flex flex-wrap justify-center gap-x-5 gap-y-2">
+      <% links.each do |label, path| %>
+        <li>
+          <%= link_to path, class: 'link link-hover inline-block py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                            data: { turbo: false },
+                            target: ('_blank' if open_in_new_tab), rel: ('noopener noreferrer' if open_in_new_tab) do %>
+            <%= t("legal_documents.#{label}") %>
+            <% if open_in_new_tab %>
+              <span class="sr-only"><%= t('legal_documents.opens_new_tab') %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
+</footer>

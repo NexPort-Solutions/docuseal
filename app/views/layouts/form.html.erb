@@ -14,5 +14,6 @@
   </head>
   <body>
     <%= yield %>
+    <%= render 'shared/legal_footer', open_in_new_tab: true unless content_for?(:legal_footer_in_content) %>
   </body>
 </html>

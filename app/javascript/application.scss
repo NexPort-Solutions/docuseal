@@ -4,6 +4,36 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+.legal-document {
+  > * + * {
+    @apply mt-4;
+  }
+
+  h2 {
+    @apply text-2xl font-semibold;
+  }
+
+  :is(h3, h4, h5, h6) {
+    @apply text-lg font-semibold;
+  }
+
+  ul {
+    @apply list-disc pl-6;
+  }
+
+  ol {
+    @apply list-decimal pl-6;
+  }
+
+  blockquote {
+    @apply border-l-4 border-base-content/20 pl-4;
+  }
+
+  a[href] {
+    @apply underline;
+  }
+}
+
 a[href],
 input[type='checkbox'],
 input[type='submit'],

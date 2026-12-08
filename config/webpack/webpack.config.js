@@ -1,10 +1,18 @@
+const { createRequire } = require('node:module')
 const { generateWebpackConfig, merge } = require('shakapacker')
 const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin
 const { VueLoaderPlugin } = require('vue-loader')
 
+const tiptapRequire = createRequire(require.resolve('@tiptap/pm/model'))
+
 const configs = generateWebpackConfig({
   resolve: {
-    extensions: ['.css', '.scss', '.vue']
+    extensions: ['.css', '.scss', '.vue'],
+    // Tiptap and its list commands must share the same ProseMirror classes.
+    alias: {
+      'prosemirror-model$': tiptapRequire.resolve('prosemirror-model'),
+      'prosemirror-transform$': tiptapRequire.resolve('prosemirror-transform')
+    }
   },
   performance: {
     maxEntrypointSize: 0

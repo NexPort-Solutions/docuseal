@@ -29,7 +29,34 @@ module Admin
       render :show, status: :unprocessable_content
     end
 
+    def update_legal_document
+      key = params[:document]
+      body = params.expect(legal_document: [:body])[:body]
+      return render_legal_document_error(key, 'too_large') if body.to_s.bytesize > LegalDocuments::MAX_BYTES
+
+      html = LegalDocuments.sanitize(body)
+      return render_legal_document_error(key, 'body_required', draft: html) unless LegalDocuments.text_present?(html)
+
+      GlobalConfig.upsert({ key:, value: html.to_s }, unique_by: :key, update_only: [:value])
+
+      if turbo_frame_request?
+        @saved_legal_document = key
+        render :show
+      else
+        redirect_to admin_application_settings_path(anchor: key),
+                    notice: I18n.t('changes_have_been_saved'), status: :see_other
+      end
+    end
+
     private
+
+    def render_legal_document_error(key, reason, draft: nil)
+      @invalid_legal_document = key
+      @legal_document_error = I18n.t("legal_documents.#{reason}")
+      @legal_document_draft = draft
+
+      render :show, status: :unprocessable_content
+    end
 
     def load_encrypted_config
       @encrypted_config = GlobalEncryptedConfig.find_or_initialize_by(key: GlobalEncryptedConfig::APP_URL_KEY)

@@ -11,5 +11,10 @@
         <%= f.button button_title(title: t('save'), disabled_with: t('saving')), class: 'base-button' %>
       </div>
     <% end %>
+    <% LegalDocuments::KEYS.each do |key| %>
+      <%= turbo_frame_tag "#{key}_settings" do %>
+        <%= render 'legal_document_form', key: key %>
+      <% end %>
+    <% end %>
   </div>
 </div>

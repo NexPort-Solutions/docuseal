@@ -36,7 +36,7 @@ function loadTiptap () {
 }
 
 export class LinkTooltip {
-  constructor (container, editor, templateEl) {
+  constructor (container, editor, templateEl, { normalizeUrl, invalidUrlMessage } = {}) {
     this.container = container
     this.editor = editor
 
@@ -45,6 +45,9 @@ export class LinkTooltip {
     this.input = this.tooltip.querySelector('input')
     this.saveButton = this.tooltip.querySelector('[data-role="link-save"]')
     this.removeButton = this.tooltip.querySelector('[data-role="link-remove"]')
+    this.urlFor = normalizeUrl || this.normalizeUrl
+    this.invalidUrlMessage = invalidUrlMessage
+    this.input.addEventListener('input', () => this.input.setCustomValidity(''))
 
     container.style.position = 'relative'
     container.appendChild(this.tooltip)
@@ -65,6 +68,7 @@ export class LinkTooltip {
 
   show (url, pos, { focus = false } = {}) {
     this.input.value = url || ''
+    this.input.setCustomValidity('')
     this.removeButton.classList.toggle('hidden', !url)
 
     this.tooltip.classList.remove('hidden')
@@ -81,7 +85,15 @@ export class LinkTooltip {
       const inputUrl = this.input.value.trim()
 
       if (inputUrl) {
-        this.editor.chain().focus().extendMarkRange('link').setLink({ href: this.normalizeUrl(inputUrl) }).run()
+        const href = this.urlFor(inputUrl)
+
+        if (!href) {
+          this.input.setCustomValidity(this.invalidUrlMessage)
+          this.input.reportValidity()
+          return
+        }
+
+        this.editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
       }
 
       this.hide()
@@ -103,7 +115,7 @@ export class LinkTooltip {
       }
     }
 
-    this.saveButton.addEventListener('click', this.saveHandler, { once: true })
+    this.saveButton.addEventListener('click', this.saveHandler)
     this.removeButton.addEventListener('click', this.removeHandler, { once: true })
     this.input.addEventListener('keydown', this.keyHandler)
   }

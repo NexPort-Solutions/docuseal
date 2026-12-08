@@ -128,6 +128,9 @@ COPY --from=download /pdfium-linux/licenses/ /usr/lib/libpdfium-licenses/
 COPY --chown=docuseal:docuseal --from=download /model.onnx /app/tmp/model.onnx
 COPY --chown=docuseal:docuseal --from=webpack /app/public/packs ./public/packs
 
+ARG DOCUSEAL_BUILD_REVISION
+RUN printf '%s\n' "$DOCUSEAL_BUILD_REVISION" > .build_revision
+
 RUN chmod +x ./bin/* && \
     mkdir -p /app/tmp/cache && \
     ln -s /fonts /app/public/fonts && \

@@ -41,6 +41,7 @@ module Docuseal
   TIMESERVER_URL = ENV.fetch('TIMESERVER_URL', nil)
   VERSION_FILE_PATH = Rails.root.join('.version')
   VERSION_FILE2_PATH = Rails.public_path.join('version')
+  BUILD_REVISION_FILE_PATH = Rails.root.join('.build_revision')
 
   DEFAULT_URL_OPTIONS = {
     host: HOST,
@@ -50,12 +51,16 @@ module Docuseal
   module_function
 
   def version
-    @version ||=
-      if VERSION_FILE_PATH.exist?
-        VERSION_FILE_PATH.read.strip
-      elsif VERSION_FILE2_PATH.exist?
-        VERSION_FILE2_PATH.each_line.first.to_s.strip
-      end
+    @version ||= [VERSION_FILE_PATH, VERSION_FILE2_PATH].filter_map do |path|
+      path.each_line.first.to_s.strip.presence if path.file?
+    end.first
+  end
+
+  def build_revision
+    return unless BUILD_REVISION_FILE_PATH.file?
+
+    revision = BUILD_REVISION_FILE_PATH.read.strip
+    revision if revision.match?(/\A[0-9a-f]{40}\z/)
   end
 
   def multitenant?

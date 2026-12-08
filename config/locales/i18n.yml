@@ -1,4 +1,25 @@
 en: &en
+  legal_documents:
+    privacy_policy: Privacy Policy
+    terms_of_use: Terms of Use
+    unpublished: This document has not been published yet.
+    publish_help: Saving publishes this document for everyone who uses this application.
+    save_document: Save %{document}
+    view_document: View %{document}
+    body_required: Enter document text before publishing.
+    too_large: The document must be 256 KB or smaller.
+    link_address: Link address
+    invalid_link: Enter an HTTP, HTTPS, or email address, or a link that starts with a slash or number sign.
+    heading: Section heading
+    bullet_list: Bulleted list
+    numbered_list: Numbered list
+    about: About
+    about_product: About %{product}
+    footer_navigation: Legal and About
+    opens_new_tab: (opens in a new tab)
+    release_version: Release version
+    build_revision: Build revision
+    metadata_unavailable: Unavailable
   language_en: English
   language_en-US: English (US)
   language_en-GB: English (UK)

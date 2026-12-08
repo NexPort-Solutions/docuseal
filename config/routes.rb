@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   end
 
   root 'dashboard#index'
+  get 'privacy-policy', to: 'legal_pages#privacy_policy', as: :privacy_policy
+  get 'terms-of-use', to: 'legal_pages#terms_of_use', as: :terms_of_use
+  get 'about', to: 'legal_pages#about', as: :about
 
   get 'up' => 'rails/health#show'
   get 'manifest' => 'pwa#manifest'
@@ -213,6 +216,10 @@ Rails.application.routes.draw do
 
     resource :global_settings, only: :show
     resource :application_settings, only: %i[show update]
+    patch 'application_settings/legal_documents/:document',
+          to: 'application_settings#update_legal_document',
+          as: :application_settings_legal_document,
+          constraints: { document: /privacy_policy|terms_of_use/ }
     resources :email, only: %i[index create], controller: 'email_settings'
     resources :storage, only: %i[index create], controller: 'storage_settings'
     resource :mcp_settings, only: %i[show update], path: 'mcp'

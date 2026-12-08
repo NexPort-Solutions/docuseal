@@ -1,0 +1,11 @@
+<% content_for(:html_title, "#{@page_title} | #{branding_name}") %>
+<main class="max-w-3xl mx-auto py-6">
+  <h1 class="text-4xl font-bold mb-6"><%= @page_title %></h1>
+  <% if LegalDocuments.text_present?(@document_body) %>
+    <article class="legal-document break-words">
+      <%= @document_body %>
+    </article>
+  <% else %>
+    <p><%= t('legal_documents.unpublished') %></p>
+  <% end %>
+</main>

@@ -1,0 +1,14 @@
+<% content_for(:html_title, @page_title) %>
+<main class="max-w-3xl mx-auto py-6">
+  <h1 class="text-4xl font-bold mb-6"><%= @page_title %></h1>
+  <dl class="space-y-4">
+    <div>
+      <dt class="font-semibold"><%= t('legal_documents.release_version') %></dt>
+      <dd><%= @release_version || t('legal_documents.metadata_unavailable') %></dd>
+    </div>
+    <div>
+      <dt class="font-semibold"><%= t('legal_documents.build_revision') %></dt>
+      <dd><%= @build_revision ? @build_revision.first(8) : t('legal_documents.metadata_unavailable') %></dd>
+    </div>
+  </dl>
+</main>
