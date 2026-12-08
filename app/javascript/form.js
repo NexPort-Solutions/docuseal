@@ -61,9 +61,21 @@ safeRegisterElement('submission-form', class extends HTMLElement {
     this.app.mount(this.appElem)
 
     this.appendChild(this.appElem)
+
+    const panel = this.appElem.querySelector('#form_container')
+    const scrollbox = this.getRootNode().getElementById('scrollbox')
+
+    if (panel && scrollbox) {
+      this.signingPanelObserver = new ResizeObserver(() => {
+        const occupiedHeight = panel.offsetHeight ? window.innerHeight - panel.getBoundingClientRect().top : 0
+        scrollbox.style.setProperty('--signing-panel-height', `${occupiedHeight}px`)
+      })
+      this.signingPanelObserver.observe(panel)
+    }
   }
 
   disconnectedCallback () {
+    this.signingPanelObserver?.disconnect()
     this.app?.unmount()
     this.appElem?.remove()
   }
