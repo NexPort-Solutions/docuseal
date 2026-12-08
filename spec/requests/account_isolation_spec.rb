@@ -39,6 +39,32 @@ RSpec.describe 'Account isolation' do
   end
 
   describe 'GET /templates' do
+    it 'shows the dashboard toggle and omits creation controls for a Viewer' do
+      # Arrange
+      viewer = create(:user, account: primary_account)
+      viewer.account_access_for(primary_account).update!(role: AccountAccess::VIEWER_ROLE)
+      template = primary_account.templates.find_by!(name: 'Northwind Root Template')
+      create(:content_access, user: viewer, securable: template, template_permission: ContentAccess::VIEWER_PERMISSION)
+      sign_in(viewer)
+
+      # Initial Assert
+      resolver = ContentPermissions::Resolver.new(viewer, account: primary_account)
+      expect(resolver.can_view_template?(template)).to be(true)
+      expect(resolver.can_create_template_in_folder?(primary_account.default_template_folder)).to be(false)
+
+      # Act
+      get templates_path, params: { tour: 'true' }
+
+      # Assert
+      expect(response).to have_http_status(:ok)
+      dashboard = Nokogiri::HTML(response.body)
+      view_toggle = dashboard.at_css('#templates_submissions_toggle')
+      expect(view_toggle.at_css('button[aria-pressed="true"]')['aria-label']).to eq('Templates')
+      expect(view_toggle.at_css('button[aria-pressed="false"]')['aria-label']).to eq('Submissions')
+      expect(dashboard.at_css('[data-target="dashboard-dropzone.fileDropzone"]')).to be_nil
+      expect(dashboard.css('#file_dropzone_input, #app_tour')).to be_empty
+    end
+
     it 'shows only the selected account templates and folders' do
       # Arrange
       sign_in(user)

@@ -21,9 +21,13 @@ RSpec.describe 'Sessions' do
 
       # Assert
       expect(response).to have_http_status(:unprocessable_content)
-      form = Nokogiri::HTML(response.body).at_css('form[action^="/auth/google_oauth2?"][method="post"]')
+      document = Nokogiri::HTML(response.body)
+      form = document.at_css('form[action^="/auth/google_oauth2?"][method="post"]')
       expect(Rack::Utils.parse_query(URI(form['action']).query)).to eq('account_id' => account.id.to_s)
       expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)
+      expect(form.at_css('button[autofocus][aria-describedby="google-workspace-instructions"]')).to be_present
+      expect(document.at_css('#google-workspace-instructions').text)
+        .to eq(I18n.t('sign_in_with_google_workspace_for_your_division'))
     end
   end
 

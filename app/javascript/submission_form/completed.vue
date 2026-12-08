@@ -3,10 +3,12 @@
     id="form_completed"
     class="mx-auto max-w-md flex flex-col completed-form"
     dir="auto"
-    role="status"
-    tabindex="-1"
   >
-    <div class="font-medium text-2xl flex items-center space-x-1.5 mx-auto">
+    <h1
+      id="form_completed_heading"
+      class="font-medium text-2xl flex items-center space-x-1.5 mx-auto"
+      tabindex="-1"
+    >
       <IconCircleCheck
         class="inline text-green-600"
         aria-hidden="true"
@@ -16,7 +18,7 @@
       <span class="completed-form-message-title">
         {{ completedMessage.title || (hasSignatureFields ? (hasMultipleDocuments ? t('documents_have_been_signed') : t('document_has_been_signed')) : t('form_has_been_completed')) }}
       </span>
-    </div>
+    </h1>
     <div
       v-if="completedMessage.body"
       class="mt-2 completed-form-message-body"

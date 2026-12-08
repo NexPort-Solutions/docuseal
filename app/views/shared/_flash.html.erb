@@ -7,11 +7,13 @@
         <% else %>
           <%= svg_icon('exclamation_circle', class: 'stroke-error flex-none w-6 h-6') %>
         <% end %>
-        <div>
-          <span><%= flash[:notice] || flash[:alert] %></span>
+        <div id="flash-message" role="<%= flash[:notice] ? 'status' : 'alert' %>">
+          <%= flash[:notice] || flash[:alert] %>
         </div>
       </div>
-      <remove-on-event data-event-type="click" data-selector-id="flash" class="mr-1 cursor-pointer">&times;</remove-on-event>
+      <remove-on-event data-selector-id="flash">
+        <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="<%= t('close') %>">&times;</button>
+      </remove-on-event>
     </div>
   </div>
 </div>

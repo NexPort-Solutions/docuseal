@@ -598,6 +598,7 @@
             type="submit"
             class="base-button w-full flex justify-center submit-form-button"
             :disabled="isButtonDisabled"
+            :aria-describedby="showFillAllRequiredFields ? 'signing-validation-message' : undefined"
           >
             <span class="flex">
               <IconInnerShadowTop
@@ -613,13 +614,17 @@
               ><span>...</span></span>
             </span>
           </button>
-          <div
+        </div>
+        <div
+          id="signing-validation-message"
+          role="alert"
+        >
+          <p
             v-if="showFillAllRequiredFields"
-            role="alert"
             class="text-center mt-1"
           >
             {{ t('please_fill_all_required_fields') }}
-          </div>
+          </p>
         </div>
       </form>
       <InviteForm
@@ -1775,7 +1780,7 @@ export default {
       } else {
         this.$nextTick(() => {
           const root = this.$root.$el.parentNode?.getRootNode() || document
-          const completedEl = root.getElementById('form_completed')
+          const completedEl = root.getElementById('form_completed_heading')
 
           if (completedEl) {
             completedEl.focus()

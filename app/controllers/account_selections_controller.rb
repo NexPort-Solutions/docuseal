@@ -7,8 +7,6 @@ class AccountSelectionsController < ApplicationController
     account = accessible_accounts.find(params[:account_id])
 
     if account.force_sso_auth? && !current_user.platform_admin? && !session[:google_sso_authenticated]
-      flash.now[:alert] = I18n.t('sign_in_with_google_workspace_for_your_division')
-
       return render(
         'devise/sessions/google_workspace',
         formats: [:html],

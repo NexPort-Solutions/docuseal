@@ -2,5 +2,7 @@
   <set-timezone data-input-id="state" data-params="true"></set-timezone>
   <%= hidden_field_tag :state, { redir: redir.to_s }.compact_blank.to_query %>
   <%= hidden_field_tag :login_hint, login_hint if login_hint.present? %>
-  <%= f.button button_title(title: t('sign_in_with_google'), icon: svg_icon('brand_google', class: 'w-6 h-6')), class: 'white-button w-full mt-4' %>
+  <%= f.button button_title(title: t('sign_in_with_google'), icon: svg_icon('brand_google', class: 'w-6 h-6')),
+               class: 'white-button w-full mt-4', autofocus: local_assigns[:description_id].present?,
+               aria: { describedby: local_assigns[:description_id] } %>
 <% end %>

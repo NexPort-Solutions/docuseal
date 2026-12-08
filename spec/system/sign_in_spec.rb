@@ -23,7 +23,8 @@ RSpec.describe 'Sign In' do
       fill_in 'Password', with: 'wrong_password'
       click_button 'Sign In'
 
-      expect(page).to have_content('Invalid email or password.')
+      expect(page).to have_css('#flash-message[role="alert"]', text: 'Invalid email or password.')
+      expect(page).to have_css('#user_email[aria-describedby="flash-message"]:focus')
       expect(page).not_to have_content('Document Templates')
     end
   end

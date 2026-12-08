@@ -12,8 +12,6 @@ class SessionsController < Devise::SessionsController
 
     if user.present? && !user.platform_admin? && force_sso_accounts.present? &&
        force_sso_accounts.size == user.accessible_accounts.size
-      flash.now[:alert] = I18n.t('sign_in_with_google_workspace_for_your_division')
-
       account_id = force_sso_accounts.first.id if force_sso_accounts.one?
 
       return render(

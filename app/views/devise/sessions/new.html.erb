@@ -7,7 +7,8 @@
     <div class="space-y-2" dir="auto">
       <div class="form-control">
         <%= f.label :email, t(:email), class: 'label' %>
-        <%= f.email_field :email, autofocus: true, autocomplete: 'email', class: 'base-input' %>
+        <% sign_in_error = 'flash-message' if flash[:alert].present? && flash[:notice].blank? %>
+        <%= f.email_field :email, autofocus: true, autocomplete: 'email', class: 'base-input', aria: { describedby: sign_in_error } %>
       </div>
       <div class="form-control">
         <%= f.label :password, t(:password), class: 'label' %>

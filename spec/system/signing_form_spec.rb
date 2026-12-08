@@ -136,7 +136,7 @@ RSpec.describe 'Signing Form' do
       find('#submit_form_button').click
 
       expect(page).to have_button('Download')
-      expect(page).to have_content('Document has been signed!')
+      expect(page).to have_css('h1#form_completed_heading:focus', text: 'Document has been signed!')
 
       submitter = template.submissions.last.submitters.last
 

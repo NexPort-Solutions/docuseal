@@ -1,5 +1,6 @@
 <% has_archived = can?(:manage, :countless) || current_account.templates.where.not(archived_at: nil).exists? %>
-<% show_dropzone = params[:q].blank? && @pagy.pages == 1 && ((@template_folders.size < 10 && @templates.size.zero?) || (@template_folders.size < 7 && @templates.size < 4) || (@template_folders.size < 4 && @templates.size < 7)) %>
+<% can_create = can_create_templates? %>
+<% show_dropzone = can_create && params[:q].blank? && @pagy.pages == 1 && ((@template_folders.size < 10 && @templates.size.zero?) || (@template_folders.size < 7 && @templates.size < 4) || (@template_folders.size < 4 && @templates.size < 7)) %>
 <% if Docuseal.demo? %><%= render 'shared/demo_alert' %><% end %>
 <dashboard-dropzone>
   <%= form_for '', url: '', id: form_id = SecureRandom.uuid, method: :post, class: 'hidden', data: { target: 'dashboard-dropzone.form' }, html: { enctype: 'multipart/form-data' } do %>
@@ -8,7 +9,7 @@
     <input id="dashboard_dropzone_input" name="files[]" type="file" multiple>
   <% end %>
   <div class="group/header flex justify-between items-center w-full mb-4 relative">
-    <% unless show_dropzone %>
+    <% if can_create && !show_dropzone %>
       <%= render 'templates/dashboard_dropzone', style: 'height: 114px' %>
     <% end %>
     <%= render 'templates/dashboard_folder_dropzone', style: 'height: 114px' %>
@@ -26,7 +27,7 @@
       <% if params[:q].present? || @pagy.count.nil? || @pagy.count > 1 || @template_folders.present? %>
         <%= render 'shared/search_input' %>
       <% end %>
-      <% if can_create_templates? %>
+      <% if can_create %>
         <span class="hidden sm:block">
           <%= render 'templates/upload_button' %>
         </span>
@@ -61,7 +62,7 @@
   <% if @templates.present? %>
     <div class="grid gap-4 md:grid-cols-3">
       <%= render partial: 'templates/template', collection: @templates %>
-      <% if (show_dropzone && current_user.created_at > 2.weeks.ago && current_user == true_user) || params[:tour] == 'true' %>
+      <% if can_create && ((show_dropzone && current_user.created_at > 2.weeks.ago && current_user == true_user) || params[:tour] == 'true') %>
         <% user_config = current_user.user_configs.find_or_initialize_by(key: UserConfig::SHOW_APP_TOUR) %>
         <% if user_config.new_record? || user_config.value || params[:tour] == 'true' %>
           <div class="hidden md:block">
