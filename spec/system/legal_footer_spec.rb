@@ -5,10 +5,13 @@ RSpec.describe 'Legal footer during signing', :js do
     # Arrange
     author = create(:user)
     template = create(:template, author:, account: author.account, shared_link: true, only_field_types: ['signature'])
+    template.update!(fields: [template.fields.first.deep_merge('preferences' => { 'format' => 'typed' })])
     page.current_window.resize_to(320, 800)
     visit start_form_path(slug: template.slug)
     fill_in 'Email', with: 'signer@example.test'
     click_button 'Start'
+    signing_control = find('#signature_text_input, #expand_form_button', match: :first)
+    signing_control.click if signing_control[:id] == 'expand_form_button'
     fill_in 'signature_text_input', with: 'Partial entry'
     signing_path = page.current_path
 
