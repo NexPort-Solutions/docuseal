@@ -1,5 +1,16 @@
 <template>
   <Teleport
+    v-if="withAccessibilityAreas === null"
+    to="#sr_only_content"
+  >
+    <div
+      class="sr-only"
+      role="status"
+    >
+      {{ completionAnnouncement }}
+    </div>
+  </Teleport>
+  <Teleport
     v-if="withAccessibilityAreas === null && !isAccessibilityMode"
     to="#sr_only_content"
   >
@@ -642,8 +653,7 @@
         v-else
         :is-demo="isDemo"
         :attribution="attribution"
-        :has-signature-fields="stepFields.some((fields) => fields.some((f) => ['signature', 'initials'].includes(f.type)))"
-        :has-multiple-documents="hasMultipleDocuments"
+        :title="completionTitle"
         :completed-button="completedRedirectUrl ? {} : completedButton"
         :fetch-options="fetchOptions"
         :completed-message="completedRedirectUrl ? {} : completedMessage"
@@ -1053,6 +1063,7 @@ export default {
   data () {
     return {
       isCompleted: false,
+      completionAnnouncement: '',
       isInvite: false,
       isFormVisible: this.expand !== false,
       showFillAllRequiredFields: false,
@@ -1138,6 +1149,19 @@ export default {
     },
     alwaysMinimize () {
       return this.minimize || (this.orientation?.includes('landscape') && this.isMobile && parseInt(window.innerHeight) < 550)
+    },
+    completionTitle () {
+      if (!this.completedRedirectUrl && this.completedMessage.title) {
+        return this.completedMessage.title
+      }
+
+      const hasSignature = this.stepFields.some((fields) => fields.some((field) => ['signature', 'initials'].includes(field.type)))
+
+      if (!hasSignature) {
+        return this.t('form_has_been_completed')
+      }
+
+      return this.t(this.hasMultipleDocuments ? 'documents_have_been_signed' : 'document_has_been_signed')
     },
     hasMultipleDocuments () {
       return Object.keys(
@@ -1785,6 +1809,8 @@ export default {
           if (completedEl) {
             completedEl.focus()
           }
+
+          this.completionAnnouncement = this.completionTitle
         })
       }
     }

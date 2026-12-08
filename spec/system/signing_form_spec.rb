@@ -133,10 +133,12 @@ RSpec.describe 'Signing Form' do
 
       # Cell step
       fill_in 'Cell code', with: '123'
+      expect(page).to have_css('#sr_only_content [role="status"]', exact_text: '', visible: :all)
       find('#submit_form_button').click
 
       expect(page).to have_button('Download')
       expect(page).to have_css('h1#form_completed_heading:focus', text: 'Document has been signed!')
+      expect(page).to have_css('#sr_only_content [role="status"]', text: 'Document has been signed!', visible: :all)
 
       submitter = template.submissions.last.submitters.last
 

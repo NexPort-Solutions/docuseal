@@ -16,7 +16,7 @@
         :height="30"
       />
       <span class="completed-form-message-title">
-        {{ completedMessage.title || (hasSignatureFields ? (hasMultipleDocuments ? t('documents_have_been_signed') : t('document_has_been_signed')) : t('form_has_been_completed')) }}
+        {{ title }}
       </span>
     </h1>
     <div
@@ -133,15 +133,9 @@ export default {
       required: false,
       default: true
     },
-    hasSignatureFields: {
-      type: Boolean,
-      required: false,
-      default: false
-    },
-    hasMultipleDocuments: {
-      type: Boolean,
-      required: false,
-      default: false
+    title: {
+      type: String,
+      required: true
     },
     withDownloadButton: {
       type: Boolean,
