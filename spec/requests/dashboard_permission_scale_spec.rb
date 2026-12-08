@@ -7,7 +7,7 @@ RSpec.describe 'Dashboard permission scaling' do
     author = create(:user, account:)
     member = create(:user, account:)
     member.account_access_for(account).update!(role: AccountAccess::CONTRIBUTOR_ROLE)
-    template = create(:template, account:, author:, attachment_count: 0)
+    template = create(:template, account:, author:, attachment_count: 0, name: "Signer's release & acceptance")
     create_list(:submission, 10, template:, account:, created_by_user: author)
     sql = []
     subscriber = lambda do |_name, _started, _finished, _id, payload|
@@ -27,6 +27,7 @@ RSpec.describe 'Dashboard permission scaling' do
     # Assert
     expect(response).to have_http_status(:ok)
     expect(sql.grep(/FROM\s+"submissions"/i)).to be_empty
-    expect(response.body).to include(template.name)
+    card = Nokogiri::HTML(response.body).at_css("a[href='#{template_path(template)}']")
+    expect(card.at_css('div').text.strip).to eq(template.name)
   end
 end
