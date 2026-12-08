@@ -12,7 +12,7 @@ class TemplatesSharedController < ApplicationController
 
     @templates = @is_archived ? @templates.archived : @templates.active
 
-    @templates = @templates.preload(:author, :template_accesses, :template_sharings)
+    @templates = @templates.preload(:author, :content_accesses, folder: :content_accesses)
                            .order(id: :desc)
 
     @templates = Templates.search_shared(current_user, current_account, @templates, params[:q])
@@ -45,6 +45,6 @@ class TemplatesSharedController < ApplicationController
   end
 
   def shared_templates
-    Templates.shared(current_user, current_account).accessible_by(current_ability)
+    @shared_templates ||= Templates.shared(current_user, current_account)
   end
 end

@@ -41,25 +41,10 @@ module Api
     end
 
     def update
-      if (folder_name = params[:folder_name] || params.dig(:template, :folder_name))
-        @template.folder = TemplateFolders.find_or_create_by_name(current_user, folder_name)
+      @template.with_lock do
+        assign_update_attributes
+        @template.update!(template_params)
       end
-
-      Array.wrap(params[:roles].presence || params.dig(:template, :roles).presence).each_with_index do |role, index|
-        if (item = @template.submitters[index])
-          item['name'] = role
-        else
-          @template.submitters << { 'name' => role, 'uuid' => SecureRandom.uuid }
-        end
-      end
-
-      archived = params.key?(:archived) ? params[:archived] : params.dig(:template, :archived)
-
-      if archived.in?([true, false]) && current_ability.can?(:destroy, @template)
-        @template.archived_at = archived == true ? Time.current : nil
-      end
-
-      @template.update!(template_params)
 
       SearchEntries.enqueue_reindex(@template) if @template.saved_change_to_name?
 
@@ -75,9 +60,7 @@ module Api
     def destroy
       if params[:permanently].in?(['true', true])
         @template.destroy!
-      else
-        @template.update!(archived_at: Time.current)
-
+      elsif @template.archive!
         WebhookUrls.enqueue_events(@template, 'template.archived')
       end
 
@@ -85,6 +68,25 @@ module Api
     end
 
     private
+
+    def assign_update_attributes
+      if (folder_name = params[:folder_name] || params.dig(:template, :folder_name))
+        @template.folder = TemplateFolders.find_or_create_by_name(current_user, folder_name)
+      end
+
+      Array.wrap(params[:roles].presence || params.dig(:template, :roles).presence).each_with_index do |role, index|
+        if (item = @template.submitters[index])
+          item['name'] = role
+        else
+          @template.submitters << { 'name' => role, 'uuid' => SecureRandom.uuid }
+        end
+      end
+
+      archived = params.key?(:archived) ? params[:archived] : params.dig(:template, :archived)
+      return unless archived.in?([true, false]) && current_ability.can?(:destroy, @template)
+
+      @template.archived_at = archived ? (@template.archived_at || Time.current) : nil
+    end
 
     def preload_relations(templates)
       schema_documents =

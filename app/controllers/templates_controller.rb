@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 class TemplatesController < ApplicationController
-  load_and_authorize_resource :template
+  load_and_authorize_resource :template, except: :show
+  load_resource :template, only: :show
 
   def show
+    authorize!(@template.account_id == current_account.id ? :read : :read_shared, @template)
+
     submissions = @template.submissions.accessible_by(current_ability)
     submissions = submissions.active if @template.archived_at.blank?
     submissions = Submissions.search(current_user, current_account, submissions, params[:q], search_values: true)
@@ -78,9 +81,7 @@ class TemplatesController < ApplicationController
 
         I18n.t('template_has_been_removed')
       else
-        @template.update!(archived_at: Time.current)
-
-        WebhookUrls.enqueue_events(@template, 'template.archived')
+        WebhookUrls.enqueue_events(@template, 'template.archived') if @template.archive!
 
         I18n.t('template_has_been_archived')
       end

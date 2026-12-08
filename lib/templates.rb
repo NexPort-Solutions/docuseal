@@ -47,8 +47,10 @@ module Templates
     nil
   end
 
-  def shared(_current_user, account)
-    return Template.none if Docuseal.multitenant? ? !account.testing? : !account.linked_account_account
+  def shared(user, account)
+    source = account.linked_account_account&.account
+    return Template.none unless source && !source.archived_at? && user.can_access_account?(account)
+    return Template.none if Docuseal.multitenant? && !account.testing?
 
     shared_account_ids = [account.id]
     shared_account_ids << TemplateSharing::ALL_ID if !Docuseal.multitenant? && !account.testing?
@@ -56,8 +58,11 @@ module Templates
     exists_access = TemplateAccess.where(TemplateAccess.arel_table[:template_id].eq(Template.arel_table[:id]))
                                   .select(1).arel.exists
 
-    Template.where(id: TemplateSharing.where(account_id: shared_account_ids).select(:template_id))
-            .where.not(exists_access)
+    shares = TemplateSharing.where(account_id: shared_account_ids, ability: %w[read manage]).select(:template_id)
+    templates = source.templates.where(id: shares).where.not(exists_access)
+    return templates unless user.can_access_account?(source)
+
+    templates.where(id: ContentPermissions::Scope.new(user, account: source).readable_template_ids)
   end
 
   def search(current_user, current_account, templates, keyword)

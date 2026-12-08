@@ -84,6 +84,14 @@ class Template < ApplicationRecord
 
   scope :select_for_list, -> { select(:id, :name, :author_id, :account_id, :created_at, :archived_at, :folder_id) }
 
+  def archive!
+    with_lock do
+      next false if archived_at?
+
+      update!(archived_at: Time.current)
+    end
+  end
+
   def application_key
     external_id
   end

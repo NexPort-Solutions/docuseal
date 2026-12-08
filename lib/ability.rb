@@ -44,6 +44,9 @@ class Ability
       readable_template_ids.include?(template.id) &&
         Abilities::TemplateConditions.entity(template, account: current_account, ability: 'read')
     end
+    can :read_shared, Template do |template|
+      Templates.shared(content_scope.user, current_account).exists?(id: template.id)
+    end
 
     readable_folder_ids = normalize_ids(content_scope.readable_folder_ids)
 

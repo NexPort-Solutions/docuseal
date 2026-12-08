@@ -130,6 +130,49 @@ describe 'Templates API' do
         }.to_json
       end.to change { template.reload.shared_link }.from(true).to(false)
     end
+
+    it 'enqueues an archive event when archiving an active template' do
+      # Arrange
+      webhook = create(:webhook_url, account:, events: ['template.archived'])
+
+      # Initial Assert
+      expect(template).not_to be_archived_at
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
+
+      # Act
+      put "/api/templates/#{template.id}",
+          headers: { 'x-auth-token': author.access_token.token },
+          params: { archived: true }.to_json
+
+      # Assert
+      expect(response).to have_http_status(:ok)
+      expect(template.reload).to be_archived_at
+      expect(SendTemplateArchivedWebhookRequestJob.jobs.map { |job| job['args'].first })
+        .to contain_exactly(a_hash_including('template_id' => template.id, 'webhook_url_id' => webhook.id))
+    end
+
+    it 'keeps the original archive timestamp and skips the archive event on a repeat update' do
+      # Arrange
+      archived_at = 1.day.ago.change(usec: 0)
+      template.update!(archived_at:)
+      create(:webhook_url, account:, events: ['template.archived', 'template.updated'])
+
+      # Initial Assert
+      expect(template.reload.archived_at).to eq(archived_at)
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
+
+      # Act
+      put "/api/templates/#{template.id}",
+          headers: { 'x-auth-token': author.access_token.token },
+          params: { archived: true, name: 'Already archived' }.to_json
+
+      # Assert
+      expect(response).to have_http_status(:ok)
+      expect(template.reload.archived_at).to eq(archived_at)
+      expect(template.name).to eq('Already archived')
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
+      expect(SendTemplateUpdatedWebhookRequestJob.jobs.size).to eq(1)
+    end
   end
 
   describe 'DELETE /api/templates/:id' do
@@ -151,6 +194,47 @@ describe 'Templates API' do
         id: template.id,
         archived_at: template.archived_at
       }.to_json))
+    end
+
+    it 'skips the archive event when soft-deleting an archived template' do
+      # Arrange
+      archived_at = 1.day.ago.change(usec: 0)
+      template = create(:template, account:, author:, folder:, archived_at:, attachment_count: 0)
+      create(:webhook_url, account:, events: ['template.archived'])
+
+      # Initial Assert
+      expect(template.reload.archived_at).to eq(archived_at)
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
+
+      # Act
+      delete "/api/templates/#{template.id}", headers: { 'x-auth-token': author.access_token.token }
+
+      # Assert
+      expect(response).to have_http_status(:ok)
+      expect(template.reload.archived_at).to eq(archived_at)
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
+    end
+  end
+
+  describe 'DELETE /templates/:id' do
+    it 'keeps an archived template unchanged when the browser repeats the archive action' do
+      # Arrange
+      archived_at = 1.day.ago.change(usec: 0)
+      template = create(:template, account:, author:, folder:, archived_at:, attachment_count: 0)
+      create(:webhook_url, account:, events: ['template.archived'])
+      sign_in(author)
+
+      # Initial Assert
+      expect(template.reload.archived_at).to eq(archived_at)
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
+
+      # Act
+      delete template_path(template)
+
+      # Assert
+      expect(response).to redirect_to(root_path)
+      expect(template.reload.archived_at).to eq(archived_at)
+      expect(SendTemplateArchivedWebhookRequestJob.jobs).to be_empty
     end
   end
 
