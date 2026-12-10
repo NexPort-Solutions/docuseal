@@ -10,14 +10,14 @@ RSpec.describe 'Account Settings' do
   end
 
   it 'shows pre-filled account settings page' do
-    expect(page).to have_content('Account')
-    expect(page).to have_field('Company name', with: account.name)
+    expect(page).to have_css('h1', exact_text: 'Portal')
+    expect(page).to have_field('Portal name', with: account.name)
     expect(page).to have_field('Time zone', with: account.timezone)
     expect(page).to have_field('Language', with: account.locale)
   end
 
   it 'updates the account settings' do
-    fill_in 'Company name', with: 'New Company Name'
+    fill_in 'Portal name', with: 'New Company Name'
     select '(GMT+01:00) Berlin', from: 'Time zone'
     select 'Español', from: 'Language'
 
@@ -39,8 +39,8 @@ RSpec.describe 'Account Settings' do
 
     expect(account.locale).to eq('de-DE')
     expect(page).to have_current_path(settings_account_path, ignore_query: true)
-    expect(page).to have_content('Konto')
-    expect(page).to have_field('Firmenname', with: account.name)
+    expect(page).to have_css('h1', exact_text: 'Portal')
+    expect(page).to have_field('Portalname', with: account.name)
     expect(page).to have_field('Zeitzone', with: account.timezone)
     expect(page).to have_field('Sprache', with: account.locale)
     expect(page).to have_button('Aktualisieren')

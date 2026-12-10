@@ -1,4 +1,11 @@
 en: &en
+  portal: Portal
+  destination_portal: Destination portal
+  portal_sso:
+    access_title: Portal access only
+    access_description: Control who can sign in to this portal with Google Workspace and which portal role they receive. Platform admin access is managed separately.
+    viewer_domains_description: Verified Google Workspace users from these domains can sign in to this portal as viewers.
+    admin_emails_description: Users with these email addresses can sign in as portal admins even if their domain is not listed above.
   legal_documents:
     privacy_policy: Privacy Policy
     terms_of_use: Terms of Use
@@ -45,11 +52,11 @@ en: &en
   or_add_from: Or add from
   upload_a_new_document: Upload a New Document
   billing: Billing
-  divisions: Divisions
-  division_name: Division name
-  add_division: Add division
-  edit_division: Edit division
-  first_division_admin: First division admin
+  divisions: Portals
+  division_name: Portal name
+  add_division: Add portal
+  edit_division: Edit portal
+  first_division_admin: First portal admin
   branding: Branding
   display_name: Display name
   sender_name: Sender name
@@ -62,53 +69,53 @@ en: &en
   no_access: No Access
   inherit: Inherit
   contributor: Contributor
-  account_admin: Account admin
-  account_role: Account role
-  account_name: Account name
-  account_memberships: Account memberships
-  accounts: Accounts
+  account_admin: Portal admin
+  account_role: Portal role
+  account_name: Portal name
+  account_memberships: Portal memberships
+  accounts: Portals
   memberships: Memberships
   members: Members
   edit_member: Edit member
-  add_account: Add account
-  edit_account: Edit account
-  first_account_admin: First account admin
+  add_account: Add portal
+  edit_account: Edit portal
+  first_account_admin: First portal admin
   admin_console: Admin Console
   overview: Overview
   global_settings: Global Settings
   application: Application
-  manage_accounts_users_memberships_and_global_settings: Manage accounts, users, memberships, and global settings.
-  create_edit_archive_restore_and_support_accounts: Create, edit, archive, restore, and support accounts.
-  create_users_and_manage_cross_account_memberships: Create users and manage memberships across accounts.
+  manage_accounts_users_memberships_and_global_settings: Manage portals, users, memberships, and global settings.
+  create_edit_archive_restore_and_support_accounts: Create, edit, archive, restore, and support portals.
+  create_users_and_manage_cross_account_memberships: Create users and manage memberships across portals.
   manage_deployment_level_email_storage_application_and_mcp_settings: Manage deployment-level email, storage, application, and MCP settings.
   manage_deployment_level_settings_once_for_the_whole_instance: Manage deployment-level settings once for the whole instance.
   app_url_and_instance_identity: Configure the application URL and deployment identity.
   smtp_delivery_settings: Configure SMTP delivery settings for the deployment.
   file_storage_provider_and_credentials: Configure the file storage provider and credentials for the deployment.
   instance_level_mcp_availability: Control MCP availability for the whole deployment.
-  user_must_belong_to_at_least_one_account: User must belong to at least one account.
+  user_must_belong_to_at_least_one_account: User must belong to at least one portal.
   open_workspace: Open workspace
   open_settings: Open settings
-  switch_account: Switch account
+  switch_account: Switch portal
   switched_to_account_name: Switched to %{name}.
-  view_all_accounts: View all accounts
-  choose_an_account_to_open_its_workspace_and_settings: Choose an account to open its workspace and settings.
+  view_all_accounts: View all portals
+  choose_an_account_to_open_its_workspace_and_settings: Choose a portal to open its workspace and settings.
   support: Support
-  division_has_been_created: Division has been created.
-  division_has_been_updated: Division has been updated.
-  division_has_been_archived: Division has been archived.
-  division_has_been_restored: Division has been restored.
-  division_does_not_have_an_active_admin: This division does not have an active admin to impersonate.
+  division_has_been_created: Portal has been created.
+  division_has_been_updated: Portal has been updated.
+  division_has_been_archived: Portal has been archived.
+  division_has_been_restored: Portal has been restored.
+  division_does_not_have_an_active_admin: This portal has no active admin for support.
   now_supporting_division_name: Now supporting %{name}.
-  you_are_not_authorized_to_manage_divisions: You are not authorized to manage divisions.
+  you_are_not_authorized_to_manage_divisions: You are not authorized to manage portals.
   google_sso_is_not_configured: Google Workspace SSO is not configured for this deployment.
   google_workspace_sign_in_failed: Google Workspace sign-in failed.
   google_email_must_be_verified: Google Workspace email must be verified before sign-in is allowed.
-  unable_to_match_google_account_to_a_division: Unable to match this Google account to a division.
-  google_account_is_already_linked_to_another_division: This Google account is already linked to a different division.
-  google_account_is_not_allowed_for_this_division: This Google account is not allowed for the selected division.
+  unable_to_match_google_account_to_a_division: Unable to match this Google account to a portal.
+  google_account_is_already_linked_to_another_division: This Google account is already linked to a different portal.
+  google_account_is_not_allowed_for_this_division: This Google account is not allowed for the selected portal.
   successfully_signed_in_with_google: Successfully signed in with Google Workspace.
-  sign_in_with_google_workspace_for_your_division: Sign in with Google Workspace for your division.
+  sign_in_with_google_workspace_for_your_division: Sign in with Google Workspace for your portal.
   sms_delivery_is_not_enabled_for_this_deployment: SMS delivery is not enabled for this deployment.
   sms_delivery_is_planned_for_a_future_release: SMS delivery will be available in a future release for this deployment.
   hi_there: Hi there
@@ -344,7 +351,7 @@ en: &en
   danger_zone: Danger Zone
   delete_my_account: Delete my account
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "You are scheduling your account for deletion. After deletion, your data will be permanently removed and cannot be recovered.\n\nClick OK if you would like to continue."
-  account_information_has_been_updated: Account information has been updated.
+  account_information_has_been_updated: Portal information has been updated.
   should_be_a_valid_url: should be a valid URL
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: Your account will be permanently deleted within 2 months. Please contact us if you want to keep your account.
   test_mode: Test mode
@@ -376,12 +383,12 @@ en: &en
   permissions: Permissions
   template_permissions: Template permissions
   submission_permissions: Submission permissions
-  content_access_permissions_help: Assign per-user template and submission access for this folder or template. Inherit follows the nearest parent or the member's account role.
+  content_access_permissions_help: Assign per-user template and submission access for this folder or template. Inherit follows the nearest parent or the member’s portal role.
   content_access_explicit: Explicit on this template
   content_access_explicit_on_folder: Explicit on this folder
   content_access_inherited: Inherited
   content_access_inherited_from_folder: Inherited from folder %{folder_name}
-  content_access_inherited_from_account_role: Inherited from account role
+  content_access_inherited_from_account_role: Inherited from portal role
   content_access_not_accessible: Not accessible
   effective_permission_label: "Effective: %{permission}"
   content_access_self_lockout_prevented: You cannot remove your own permission to manage this scope.
@@ -678,8 +685,6 @@ en: &en
   impersonate: Impersonate
   loading: Loading
   documents: Documents
-  accounts: Accounts
-  edit_account: Edit Account
   new_team: New Team
   new_tenant: New Tenant
   remove_team: Remove Team
@@ -1198,10 +1203,10 @@ en: &en
     add_recipients: 'Add recipients'
     add_recipients_description: 'Add new recipients for the document to be signed by entering their email addresses or phone numbers.'
     settings: 'Settings'
-    settings_account_description: 'With comprehensive account settings, you can customize the eSigning experience and invite more users.'
+    settings_account_description: With portal settings, you can customize the eSigning experience and invite more users.
     support: 'Support'
     support_description: Use the in-app assistant or contact your deployment support team if you have any questions.
-    settings_template_description: 'Use this button to access your account settings page.'
+    settings_template_description: Use this button to open your portal settings.
   doorkeeper:
     scopes:
       write: Update your data
@@ -1228,7 +1233,7 @@ en: &en
       range_with_total: "%{from}-%{to} of %{count} events"
       range_without_total: "%{from}-%{to} events"
   variables:
-    account_name: Account name
+    account_name: Portal name
     submitter_link: Submitter link
     template_name: Template name
     submission_submitters: Submitters list
@@ -1246,6 +1251,17 @@ en: &en
       detailed: "%B %-d, %Y at %-I:%M:%S %p"
 
 es: &es
+  portal: Portal
+  account_name: Nombre del portal
+  add_account: Añadir portal
+  first_account_admin: Primer administrador del portal
+  account_admin: Administrador del portal
+  account_role: Rol en el portal
+  account_memberships: Membresías en portales
+  switch_account: Cambiar de portal
+  view_all_accounts: Ver todos los portales
+  choose_an_account_to_open_its_workspace_and_settings: Elige un portal para abrir su espacio de trabajo y configuración.
+  destination_portal: Portal de destino
   knowledge_based_authentication: Autenticación basada en el conocimiento
   kba_field: KBA
   passed: Aprobado
@@ -1485,7 +1501,7 @@ es: &es
   danger_zone: Zona de peligro
   delete_my_account: Eliminar mi cuenta
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "Estás programando la eliminación de tu cuenta. Después de la eliminación, tus datos se eliminarán permanentemente y no podrán recuperarse.\n\nHaz clic en OK si deseas continuar."
-  account_information_has_been_updated: La información de la cuenta ha sido actualizada.
+  account_information_has_been_updated: La información del portal se ha actualizado.
   should_be_a_valid_url: debe ser una URL válida
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: Tu solicitud de eliminación de cuenta se procesará en un plazo de 2 meses. Por favor contáctanos si deseas mantener tu cuenta.
   test_mode: Modo de prueba
@@ -1814,8 +1830,8 @@ es: &es
   impersonate: Suplantar
   loading: Cargando
   documents: Documentos
-  accounts: Cuentas
-  edit_account: Editar cuenta
+  accounts: Portales
+  edit_account: Editar portal
   new_team: Nuevo equipo
   new_tenant: Nuevo inquilino
   remove_team: Eliminar equipo
@@ -2324,10 +2340,10 @@ es: &es
     add_recipients: 'Agregar destinatarios'
     add_recipients_description: 'Agrega nuevos destinatarios para que firmen el documento ingresando sus correos electrónicos o números de teléfono.'
     settings: 'Configuración'
-    settings_account_description: 'Con una configuración completa de la cuenta, puedes personalizar la experiencia de firma y añadir más usuarios.'
+    settings_account_description: Configura el portal para personalizar la experiencia de firma e invitar a más usuarios.
     support: 'Soporte'
     support_description: 'Puedes usar nuestro asistente de IA o contactar al equipo de soporte de tu implementación si tienes preguntas.'
-    settings_template_description: 'Usa este botón para acceder a la configuración de tu cuenta.'
+    settings_template_description: Usa este botón para abrir la configuración de tu portal.
   doorkeeper:
     scopes:
       write: Actualizar tus datos
@@ -2354,7 +2370,7 @@ es: &es
       range_with_total: "%{from}-%{to} de %{count} eventos"
       range_without_total: "%{from}-%{to} eventos"
   variables:
-    account_name: Nombre de la cuenta
+    account_name: Nombre del portal
     submitter_link: Enlace del firmante
     template_name: Nombre de la plantilla
     submission_submitters: Lista de firmantes
@@ -2386,6 +2402,17 @@ es: &es
       detailed: "%-d de %B de %Y a las %-H:%M:%S"
 
 it: &it
+  portal: Portale
+  account_name: Nome del portale
+  add_account: Aggiungi portale
+  first_account_admin: Primo amministratore del portale
+  account_admin: Amministratore del portale
+  account_role: Ruolo nel portale
+  account_memberships: Appartenenze ai portali
+  switch_account: Cambia portale
+  view_all_accounts: Mostra tutti i portali
+  choose_an_account_to_open_its_workspace_and_settings: Scegli un portale per aprire la sua area di lavoro e le sue impostazioni.
+  destination_portal: Portale di destinazione
   knowledge_based_authentication: Autenticazione basata sulla conoscenza
   kba_field: KBA
   passed: Superato
@@ -2625,7 +2652,7 @@ it: &it
   danger_zone: Zona di pericolo
   delete_my_account: Elimina il mio account
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "Stai programmando l'eliminazione del tuo account. Dopo l'eliminazione, i tuoi dati saranno rimossi in modo permanente e non potranno essere recuperati.\n\nFai clic su OK se desideri continuare."
-  account_information_has_been_updated: "Le informazioni dell'account sono state aggiornate."
+  account_information_has_been_updated: Le informazioni del portale sono state aggiornate.
   should_be_a_valid_url: deve essere un URL valido
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: "La tua richiesta di rimozione dell'account sarà elaborata entro 2 mesi. Contattaci se desideri mantenere il tuo account."
   test_mode: Modalità di test
@@ -2954,8 +2981,8 @@ it: &it
   impersonate: Impersona
   loading: Caricamento in corso
   documents: Documenti
-  accounts: Account
-  edit_account: Modifica account
+  accounts: Portali
+  edit_account: Modifica portale
   new_team: Nuova squadra
   new_tenant: Nuovo tenant
   remove_team: Rimuovi squadra
@@ -3464,10 +3491,10 @@ it: &it
     add_recipients: 'Aggiungi destinatari'
     add_recipients_description: 'Aggiungi nuovi destinatari inserendo i loro indirizzi email o numeri di telefono per far firmare il documento.'
     settings: 'Impostazioni'
-    settings_account_description: "Con impostazioni complete dell'account, puoi personalizzare l'esperienza di firma elettronica e invitare altri utenti."
+    settings_account_description: Configura il portale per personalizzare la firma elettronica e invitare altri utenti.
     support: 'Supporto'
     support_description: 'Puoi usare il nostro assistente AI oppure contattare il team di supporto della distribuzione se hai domande.'
-    settings_template_description: "Usa questo pulsante per accedere alla pagina delle impostazioni dell'account."
+    settings_template_description: Usa questo pulsante per aprire le impostazioni del portale.
   doorkeeper:
     scopes:
       write: Aggiorna i tuoi dati
@@ -3494,7 +3521,7 @@ it: &it
       range_with_total: "%{from}-%{to} di %{count} eventi"
       range_without_total: "%{from}-%{to} eventi"
   variables:
-    account_name: Nome dell'account
+    account_name: Nome del portale
     submitter_link: Link del firmatario
     template_name: Nome del modello
     submission_submitters: Lista dei firmatari
@@ -3512,6 +3539,17 @@ it: &it
       detailed: "%-d %B %Y alle ore %H:%M:%S"
 
 fr: &fr
+  portal: Portail
+  account_name: Nom du portail
+  add_account: Ajouter un portail
+  first_account_admin: Premier administrateur du portail
+  account_admin: Administrateur du portail
+  account_role: Rôle dans le portail
+  account_memberships: Appartenances aux portails
+  switch_account: Changer de portail
+  view_all_accounts: Afficher tous les portails
+  choose_an_account_to_open_its_workspace_and_settings: Choisissez un portail pour ouvrir son espace de travail et ses paramètres.
+  destination_portal: Portail de destination
   knowledge_based_authentication: Authentification basée sur la connaissance
   kba_field: KBA
   passed: Réussi
@@ -3751,7 +3789,7 @@ fr: &fr
   danger_zone: Zone de danger
   delete_my_account: Supprimer mon compte
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "Vous planifiez la suppression de votre compte. Après suppression, vos données seront définitivement supprimées et ne pourront pas être récupérées.\n\nCliquez sur OK pour continuer."
-  account_information_has_been_updated: Les informations du compte ont été mises à jour.
+  account_information_has_been_updated: Les informations du portail ont été mises à jour.
   should_be_a_valid_url: doit être une URL valide
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: Votre demande de suppression de compte sera traitée sous 2 mois. Veuillez nous contacter si vous souhaitez conserver votre compte.
   test_mode: Mode test
@@ -4080,8 +4118,8 @@ fr: &fr
   impersonate: Accéder en tant que
   loading: Chargement
   documents: Documents
-  accounts: Comptes
-  edit_account: Modifier le compte
+  accounts: Portails
+  edit_account: Modifier le portail
   new_team: Nouvelle équipe
   new_tenant: Nouveau locataire
   remove_team: Supprimer l’équipe
@@ -4587,10 +4625,10 @@ fr: &fr
     add_recipients: Ajouter des destinataires
     add_recipients_description: Ajoutez de nouveaux destinataires en entrant leurs adresses e‑mail ou numéros de téléphone.
     settings: Paramètres
-    settings_account_description: Des paramètres de compte complets pour personnaliser l’expérience de signature et inviter d’autres utilisateurs.
+    settings_account_description: Personnalisez l’expérience de signature et invitez des utilisateurs depuis les paramètres du portail.
     support: Support
     support_description: Utilisez notre assistant IA en libre‑service ou contactez l’équipe de support de votre déploiement pour toute question.
-    settings_template_description: Utilisez ce bouton pour accéder à la page des paramètres de votre compte.
+    settings_template_description: Utilisez ce bouton pour ouvrir les paramètres de votre portail.
   doorkeeper:
     scopes:
       write: Mettre à jour vos données
@@ -4617,7 +4655,7 @@ fr: &fr
       range_with_total: "%{from}-%{to} sur %{count} événements"
       range_without_total: "%{from}-%{to} événements"
   variables:
-    account_name: Nom du compte
+    account_name: Nom du portail
     submitter_link: Lien du signataire
     template_name: Nom du modèle
     submission_submitters: Liste des signataires
@@ -4648,6 +4686,17 @@ fr: &fr
       detailed: "%-d %B %Y à %H:%M:%S"
 
 pt: &pt
+  portal: Portal
+  account_name: Nome do portal
+  add_account: Adicionar portal
+  first_account_admin: Primeiro administrador do portal
+  account_admin: Administrador do portal
+  account_role: Função no portal
+  account_memberships: Associações a portais
+  switch_account: Mudar de portal
+  view_all_accounts: Ver todos os portais
+  choose_an_account_to_open_its_workspace_and_settings: Escolha um portal para abrir a sua área de trabalho e as suas definições.
+  destination_portal: Portal de destino
   knowledge_based_authentication: Autenticação baseada em conhecimento
   kba_field: KBA
   passed: Aprovado
@@ -4887,7 +4936,7 @@ pt: &pt
   danger_zone: Zona de perigo
   delete_my_account: Excluir minha conta
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "Você está agendando a exclusão da sua conta. Após a exclusão, seus dados serão permanentemente removidos e não poderão ser recuperados.\n\nClique em OK se desejar continuar."
-  account_information_has_been_updated: As informações da conta foram atualizadas.
+  account_information_has_been_updated: As informações do portal foram atualizadas.
   should_be_a_valid_url: deve ser um URL válido
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: Seu pedido de remoção da conta será processado em até 2 meses. Entre em contato conosco se você quiser manter sua conta.
   test_mode: Modo de teste
@@ -5216,8 +5265,8 @@ pt: &pt
   impersonate: Acessar como
   loading: Carregando
   documents: Documentos
-  accounts: Contas
-  edit_account: Editar conta
+  accounts: Portais
+  edit_account: Editar portal
   new_team: Nova equipe
   new_tenant: Novo locatário
   remove_team: Remover equipe
@@ -5726,10 +5775,10 @@ pt: &pt
     add_recipients: 'Adicionar destinatários'
     add_recipients_description: 'Adicione novos destinatários inserindo seus endereços de e-mail ou números de telefone para assinar o documento.'
     settings: 'Configurações'
-    settings_account_description: 'Com configurações completas de conta, você pode personalizar a experiência de assinatura eletrônica e convidar mais usuários.'
+    settings_account_description: Configure o portal para personalizar a assinatura eletrónica e convidar mais utilizadores.
     support: 'Suporte'
     support_description: 'Você pode usar nosso assistente de IA ou entrar em contato com a equipe de suporte da sua implantação se tiver dúvidas.'
-    settings_template_description: 'Use este botão para acessar a página de configurações da sua conta.'
+    settings_template_description: Use este botão para abrir as definições do seu portal.
   doorkeeper:
     scopes:
       write: Atualizar seus dados
@@ -5756,7 +5805,7 @@ pt: &pt
       range_with_total: "%{from}-%{to} de %{count} eventos"
       range_without_total: "%{from}-%{to} eventos"
   variables:
-    account_name: Nome da conta
+    account_name: Nome do portal
     submitter_link: Link do signatário
     template_name: Nome do modelo
     submission_submitters: Lista de signatários
@@ -5787,6 +5836,17 @@ pt: &pt
       detailed: "%-d de %B de %Y às %H:%M:%S"
 
 de: &de
+  portal: Portal
+  account_name: Portalname
+  add_account: Portal hinzufügen
+  first_account_admin: Erster Portaladministrator
+  account_admin: Portaladministrator
+  account_role: Portalrolle
+  account_memberships: Portalmitgliedschaften
+  switch_account: Portal wechseln
+  view_all_accounts: Alle Portale anzeigen
+  choose_an_account_to_open_its_workspace_and_settings: Wählen Sie ein Portal aus, um dessen Arbeitsbereich und Einstellungen zu öffnen.
+  destination_portal: Zielportal
   knowledge_based_authentication: Wissensbasierte Authentifizierung
   kba_field: KBA
   passed: Bestanden
@@ -6026,7 +6086,7 @@ de: &de
   danger_zone: Gefahrenzone
   delete_my_account: Mein Konto löschen
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "Sie planen die Löschung Ihres Kontos. Nach der Löschung werden Ihre Daten dauerhaft entfernt und können nicht wiederhergestellt werden.\n\nKlicken Sie auf OK, wenn Sie fortfahren möchten."
-  account_information_has_been_updated: Die Kontoinformationen wurden aktualisiert.
+  account_information_has_been_updated: Die Portalinformationen wurden aktualisiert.
   should_be_a_valid_url: sollte eine gültige URL sein
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: Ihre Anfrage zur Kontolöschung wird innerhalb von 2 Monaten bearbeitet. Bitte kontaktieren Sie uns, wenn Sie Ihr Konto behalten möchten.
   test_mode: Testmodus
@@ -6355,8 +6415,8 @@ de: &de
   impersonate: Einloggen als
   loading: Wird geladen
   documents: Dokumente
-  accounts: Konten
-  edit_account: Konto bearbeiten
+  accounts: Portale
+  edit_account: Portal bearbeiten
   new_team: Neues Team
   new_tenant: Neuer Mandant
   remove_team: Team entfernen
@@ -6865,10 +6925,10 @@ de: &de
     add_recipients: 'Empfänger hinzufügen'
     add_recipients_description: 'Fügen Sie neue Empfänger hinzu, indem Sie ihre E-Mail-Adressen oder Telefonnummern eingeben, damit sie das Dokument unterschreiben können.'
     settings: 'Einstellungen'
-    settings_account_description: 'Mit umfangreichen Kontoeinstellungen können Sie das Signiererlebnis anpassen und weitere Benutzer einladen.'
+    settings_account_description: Über die Portaleinstellungen können Sie den Signaturablauf anpassen und weitere Benutzer einladen.
     support: 'Support'
     support_description: 'Sie können unseren KI-Assistenten nutzen oder sich bei Fragen an das Support-Team Ihrer Bereitstellung wenden.'
-    settings_template_description: 'Über diese Schaltfläche gelangen Sie zu den Kontoeinstellungen.'
+    settings_template_description: Mit dieser Schaltfläche öffnen Sie die Einstellungen Ihres Portals.
   doorkeeper:
     scopes:
       write: Aktualisieren Sie Ihre Daten
@@ -6895,7 +6955,7 @@ de: &de
       range_with_total: "%{from}-%{to} von %{count} Ereignissen"
       range_without_total: "%{from}-%{to} Ereignisse"
   variables:
-    account_name: Kontoname
+    account_name: Portalname
     submitter_link: Link des Unterzeichners
     template_name: Vorlagenname
     submission_submitters: Liste der Unterzeichner
@@ -6927,6 +6987,9 @@ de: &de
       detailed: "%-d. %B %Y um %H:%M:%S"
 
 pl:
+  portal: Portal
+  accounts: Portale
+  account_name: Nazwa portalu
   date:
     formats:
       default: "%d.%m.%Y"
@@ -7041,6 +7104,9 @@ pl:
   too_many_requests_try_again_later: Zbyt wiele żądań. Spróbuj ponownie później.
 
 uk:
+  portal: Портал
+  accounts: Портали
+  account_name: Назва порталу
   date:
     month_names:
       -
@@ -7183,6 +7249,9 @@ uk:
   too_many_requests_try_again_later: Забагато запитів. Спробуйте пізніше.
 
 cs:
+  portal: Portál
+  accounts: Portály
+  account_name: Název portálu
   date:
     month_names:
       -
@@ -7325,6 +7394,9 @@ cs:
   too_many_requests_try_again_later: Příliš mnoho požadavků. Zkuste to později.
 
 he:
+  portal: פורטל
+  accounts: פורטלים
+  account_name: שם הפורטל
   date:
     abbr_month_names:
       -
@@ -7453,6 +7525,17 @@ he:
   too_many_requests_try_again_later: יותר מדי בקשות. נסה שוב מאוחר יותר.
 
 nl: &nl
+  portal: Portaal
+  account_name: Portaalnaam
+  add_account: Portaal toevoegen
+  first_account_admin: Eerste portaalbeheerder
+  account_admin: Portaalbeheerder
+  account_role: Portaalrol
+  account_memberships: Portaallidmaatschappen
+  switch_account: Van portaal wisselen
+  view_all_accounts: Alle portalen bekijken
+  choose_an_account_to_open_its_workspace_and_settings: Kies een portaal om de werkruimte en instellingen te openen.
+  destination_portal: Doelportaal
   knowledge_based_authentication: Kennisgebaseerde authenticatie
   kba_field: KBA
   passed: Geslaagd
@@ -7693,7 +7776,7 @@ nl: &nl
   danger_zone: Gevarenzone
   delete_my_account: Mijn account verwijderen
   you_are_scheduling_your_account_for_deletion_after_deletion_your_data_will_be_permanently_removed_and_cannot_be_recovered_click_ok_if_you_would_like_to_continue: "U plant uw account voor verwijdering. Na verwijdering worden uw gegevens permanent verwijderd en kunnen ze niet worden hersteld.\n\nKlik op OK als u wilt doorgaan."
-  account_information_has_been_updated: Accountinformatie is bijgewerkt.
+  account_information_has_been_updated: De portaalgegevens zijn bijgewerkt.
   should_be_a_valid_url: moet een geldige URL zijn
   your_account_will_be_permanently_deleted_within_2_months_please_contact_us_if_you_want_to_keep_your_account: Uw account wordt binnen 2 maanden permanent verwijderd. Neem contact met ons op als u uw account wilt behouden.
   test_mode: Testmodus
@@ -8022,8 +8105,8 @@ nl: &nl
   impersonate: Inloggen als
   loading: Laden
   documents: Documenten
-  accounts: Accounts
-  edit_account: Account bewerken
+  accounts: Portalen
+  edit_account: Portaal bewerken
   new_team: Nieuw team
   new_tenant: Nieuwe tenant
   remove_team: Team verwijderen
@@ -8528,10 +8611,10 @@ nl: &nl
     add_recipients: Ontvangers toevoegen
     add_recipients_description: Voeg nieuwe ontvangers toe om het document te ondertekenen door hun e-mailadressen of telefoonnummers in te voeren.
     settings: Instellingen
-    settings_account_description: Met uitgebreide accountinstellingen kunt u de eSigning-ervaring aanpassen en meer gebruikers uitnodigen.
+    settings_account_description: Via de portaalinstellingen kun je het ondertekenen aanpassen en meer gebruikers uitnodigen.
     support: Ondersteuning
     support_description: U kunt onze selfservice AI-assistent gebruiken of contact opnemen met het ondersteuningsteam van uw implementatie als u vragen heeft.
-    settings_template_description: Gebruik deze knop om naar uw accountinstellingenpagina te gaan.
+    settings_template_description: Gebruik deze knop om je portaalinstellingen te openen.
   doorkeeper:
     scopes:
       write: Uw gegevens bijwerken
@@ -8558,7 +8641,7 @@ nl: &nl
       range_with_total: "%{from}-%{to} van %{count} gebeurtenissen"
       range_without_total: "%{from}-%{to} gebeurtenissen"
   variables:
-    account_name: Accountnaam
+    account_name: Portaalnaam
     submitter_link: Link van de ondertekenaar
     template_name: Sjabloonnaam
     submission_submitters: Lijst van ondertekenaars
@@ -8575,6 +8658,9 @@ nl: &nl
       detailed: "%-d %B %Y om %H:%M:%S"
 
 ar:
+  portal: بوابة
+  accounts: البوابات
+  account_name: اسم البوابة
   date:
     formats:
       default: "%d‏/%m‏/%Y"
@@ -8691,6 +8777,9 @@ ar:
   too_many_requests_try_again_later: طلبات كثيرة جدًا. حاول مرة أخرى لاحقًا.
 
 ko:
+  portal: 포털
+  accounts: 포털
+  account_name: 포털 이름
   date:
     formats:
       default: "%Y. %m. %d."
@@ -8805,6 +8894,9 @@ ko:
   too_many_requests_try_again_later: 요청이 너무 많습니다. 나중에 다시 시도하세요.
 
 ja:
+  portal: ポータル
+  accounts: ポータル
+  account_name: ポータル名
   date:
     formats:
       default: "%Y/%m/%d"

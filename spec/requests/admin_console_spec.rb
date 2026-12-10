@@ -32,6 +32,8 @@ RSpec.describe 'Admin console' do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t('admin_console'))
       expect(response.body).to include(I18n.t('global_settings'))
+      expect(response.parsed_body.css("a[href='#{admin_accounts_path}']").map { |link| link.text.strip })
+        .to include('Portals')
     end
 
     it 'blocks non-platform users from the admin console' do
@@ -167,9 +169,10 @@ RSpec.describe 'Admin console' do
       # Assert
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('<turbo-frame id="modal">')
+      expect(response.body).to include('Portal memberships')
       expect(response.body).to include(account.branded_name)
       expect(response.body).to include(second_account.branded_name)
-      expect(response.body).to include(I18n.t(AccountAccess::ACCOUNT_ADMIN_ROLE))
+      expect(response.body).to include('Portal admin')
       expect(response.body).to include(I18n.t(AccountAccess::VIEWER_ROLE))
       expect(response.body).not_to include(archived_account.branded_name)
       expect(response.body).to include(edit_admin_user_path(listed_user))

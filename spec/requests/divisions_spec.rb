@@ -22,7 +22,7 @@ RSpec.describe 'Divisions' do
 
       follow_redirect!
 
-      expect(response.body).to include('You are not authorized to manage divisions.')
+      expect(response.body).to include('You are not authorized to manage portals.')
     end
   end
 
@@ -63,7 +63,7 @@ RSpec.describe 'Divisions' do
 
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
-      expect(flash[:notice]).to eq('Division has been created.')
+      expect(flash[:notice]).to eq('Portal has been created.')
 
       division = Account.find_by!(name: 'Acme Health')
       admin = User.find_by!(email: 'dana.owens@example.com')
@@ -96,7 +96,7 @@ RSpec.describe 'Divisions' do
 
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
-      expect(flash[:notice]).to eq('Division has been archived.')
+      expect(flash[:notice]).to eq('Portal has been archived.')
       expect(division.reload.archived_at).to be_present
     end
   end
@@ -115,7 +115,7 @@ RSpec.describe 'Divisions' do
 
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
-      expect(flash[:notice]).to eq('Division has been restored.')
+      expect(flash[:notice]).to eq('Portal has been restored.')
       expect(division.reload.archived_at).to be_nil
     end
   end
@@ -185,7 +185,7 @@ RSpec.describe 'Divisions' do
       get settings_divisions_path
 
       expect(response).to redirect_to(root_path)
-      expect(flash[:alert]).to eq('You are not authorized to manage divisions.')
+      expect(flash[:alert]).to eq('You are not authorized to manage portals.')
     end
 
     it 'refuses support mode when the division has no active admin' do
@@ -204,7 +204,7 @@ RSpec.describe 'Divisions' do
 
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
-      expect(flash[:alert]).to eq('This division does not have an active admin to impersonate.')
+      expect(flash[:alert]).to eq('This portal has no active admin for support.')
     end
 
     it 'does not treat a legacy global admin role as an account-admin membership' do
@@ -223,7 +223,7 @@ RSpec.describe 'Divisions' do
 
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
-      expect(flash[:alert]).to eq('This division does not have an active admin to impersonate.')
+      expect(flash[:alert]).to eq('This portal has no active admin for support.')
     end
 
     it 'refuses support mode for an archived division even when it has an active membership administrator' do
@@ -243,7 +243,7 @@ RSpec.describe 'Divisions' do
 
       # Assert
       expect(response).to redirect_to(settings_divisions_path)
-      expect(flash[:alert]).to eq('This division does not have an active admin to impersonate.')
+      expect(flash[:alert]).to eq('This portal has no active admin for support.')
     end
   end
 

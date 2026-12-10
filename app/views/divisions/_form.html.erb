@@ -1,7 +1,7 @@
 <%= form_with model: @division, url: @division.persisted? ? settings_division_path(@division) : settings_divisions_path, method: @division.persisted? ? :patch : :post, local: true, html: { multipart: true, class: 'space-y-6' } do |f| %>
   <div class="grid md:grid-cols-2 gap-4">
     <div class="form-control">
-      <%= f.label :name, t('division_name'), class: 'label' %>
+      <%= f.label :name, t('account_name'), class: 'label' %>
       <%= f.text_field :name, required: true, class: 'base-input' %>
     </div>
     <div class="form-control">
@@ -16,7 +16,7 @@
 
   <% unless @division.persisted? %>
     <div class="border-t border-base-300 pt-4 space-y-4">
-      <h2 class="text-2xl font-bold"><%= t('first_division_admin') %></h2>
+      <h2 class="text-2xl font-bold"><%= t('first_account_admin') %></h2>
       <%= fields_for :division_admin do |ff| %>
         <div class="grid md:grid-cols-2 gap-4">
           <div class="form-control">

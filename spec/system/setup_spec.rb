@@ -19,7 +19,7 @@ RSpec.describe 'App Setup' do
   it 'shows the setup page' do
     expect(page).to have_content('Initial Setup')
 
-    ['First name', 'Last name', 'Email', 'Company name', 'Password', 'App URL'].each do |field|
+    ['First name', 'Last name', 'Email', 'Portal name', 'Password', 'App URL'].each do |field|
       expect(page).to have_field(field)
     end
   end
@@ -89,7 +89,7 @@ RSpec.describe 'App Setup' do
     fill_in 'First name', with: form_data[:first_name]
     fill_in 'Last name', with: form_data[:last_name]
     fill_in 'Email', with: form_data[:email]
-    fill_in 'Company name', with: form_data[:company_name]
+    fill_in 'Portal name', with: form_data[:company_name]
     fill_in 'Password', with: form_data[:password]
     fill_in 'App URL', with: form_data[:app_url]
   end

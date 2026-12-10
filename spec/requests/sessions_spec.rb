@@ -208,7 +208,7 @@ RSpec.describe 'Sessions' do
 
       # Assert
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Account access only')
+      expect(response.body).to include('Portal access only')
       expect(response.body).to include('Allowed viewer emails')
       expect(response.body).to include('Allowed contributor emails')
       expect(response.body).not_to include('Auto-provision matched admins')

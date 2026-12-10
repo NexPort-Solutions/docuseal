@@ -35,7 +35,7 @@ RSpec.describe 'Team Settings' do
       find(:link, 'Edit', href: edit_member_path(members.first)).click
 
       within '#modal' do
-        select 'Viewer', from: 'Account role'
+        select 'Viewer', from: 'Portal role'
 
         click_button 'Update'
       end

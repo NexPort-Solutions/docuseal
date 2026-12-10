@@ -8,18 +8,18 @@ RSpec.describe 'Divisions' do
     sign_in(platform_admin)
   end
 
-  it 'lets a platform admin create, archive, restore, and support a division' do
+  it 'lets a platform admin create, edit, archive, restore, and support a portal' do
     # Arrange
-    visit settings_divisions_path
+    visit admin_accounts_path
 
     # Initial Assert
-    expect(page).to have_content('Divisions')
-    expect(page).to have_link('Add division')
+    expect(page).to have_css('h1', exact_text: 'Portals')
+    expect(page).to have_link('Add portal')
 
     # Act
-    click_link 'Add division'
+    click_link 'Add portal'
 
-    fill_in 'Division name', with: 'Acme Health'
+    fill_in 'Portal name', with: 'Acme Health'
     fill_in 'First name', with: 'Dana'
     fill_in 'Last name', with: 'Owens'
     fill_in 'Email', with: 'dana.owens@example.com'
@@ -28,8 +28,8 @@ RSpec.describe 'Divisions' do
     click_button 'Create'
 
     # Assert
-    expect(page).to have_current_path(settings_divisions_path, ignore_query: true)
-    expect(page).to have_content('Division has been created.')
+    expect(page).to have_current_path(admin_accounts_path, ignore_query: true)
+    expect(page).to have_content('Portal has been created.')
     expect(page).to have_content('Acme Health Docs')
     expect(page).to have_content('Acme Health')
 
@@ -40,16 +40,27 @@ RSpec.describe 'Divisions' do
     expect(division_admin.account_access_for(division)&.role).to eq(AccountAccess::ACCOUNT_ADMIN_ROLE)
 
     within(:xpath, "//div[contains(@class,'rounded-box')][.//div[contains(.,'Acme Health')]]") do
+      click_link 'Edit'
+    end
+
+    expect(page).to have_css('h1', exact_text: 'Edit portal')
+    fill_in 'Display name', with: 'Acme Signing Portal'
+    click_button 'Update'
+
+    expect(page).to have_content('Portal has been updated.')
+    expect(division.reload.branded_name).to eq('Acme Signing Portal')
+
+    within(:xpath, "//div[contains(@class,'rounded-box')][.//div[contains(.,'Acme Health')]]") do
       click_button 'Archive'
     end
 
-    expect(page).to have_content('Division has been archived.')
+    expect(page).to have_content('Portal has been archived.')
     within(:xpath, "//div[contains(@class,'rounded-box')][.//div[contains(.,'Acme Health')]]") do
       expect(page).to have_content('Archived')
       click_button 'Restore'
     end
 
-    expect(page).to have_content('Division has been restored.')
+    expect(page).to have_content('Portal has been restored.')
     within(:xpath, "//div[contains(@class,'rounded-box')][.//div[contains(.,'Acme Health')]]") do
       expect(page).to have_no_content('Archived')
       click_button 'Support'
@@ -58,8 +69,8 @@ RSpec.describe 'Divisions' do
     expect(page).to have_current_path(root_path, ignore_query: true)
     expect(page).to have_content('Now supporting Acme Health.')
     expect(page).to have_link('Settings')
-    visit settings_divisions_path
-    expect(page).to have_content('You are not authorized to manage divisions.')
+    visit admin_accounts_path
+    expect(page).to have_content('You are not authorized to manage portals.')
   end
 
   it 'shows an error when the division has no active admin to impersonate' do
@@ -78,6 +89,6 @@ RSpec.describe 'Divisions' do
 
     # Assert
     expect(page).to have_current_path(settings_divisions_path, ignore_query: true)
-    expect(page).to have_content('This division does not have an active admin to impersonate.')
+    expect(page).to have_content('This portal has no active admin for support.')
   end
 end

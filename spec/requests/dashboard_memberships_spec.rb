@@ -24,7 +24,8 @@ RSpec.describe 'Dashboard memberships' do
 
       # Assert
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Accounts')
+      expect(response.parsed_body.at_css('h1').text.strip).to eq('Portals')
+      expect(response.parsed_body.css('button').map { |button| button.text.strip }).to include('View all portals')
       expect(response.body).to include('Northwind')
       expect(response.body).to include('Contoso')
       expect(response.body).to include('Home')
@@ -64,6 +65,7 @@ RSpec.describe 'Dashboard memberships' do
 
       # Assert
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('Sign in with Google Workspace for your portal.')
       form = Nokogiri::HTML(response.body).at_css('form[action^="/auth/google_oauth2?"][method="post"]')
       expect(Rack::Utils.parse_query(URI(form['action']).query)).to eq('account_id' => secondary_account.id.to_s)
       expect(form.at_css('input[name="login_hint"]')['value']).to eq(user.email)

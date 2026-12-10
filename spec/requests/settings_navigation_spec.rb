@@ -21,6 +21,8 @@ RSpec.describe 'Settings navigation' do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(settings_divisions_path)
       expect(response.body).not_to include(I18n.t('switch_account'))
+      expect(response.parsed_body.at_css("#account_settings_menu a[href='#{settings_account_path}']").text.strip)
+        .to eq('Portal')
       expect(response.body).to include(select_account_path(secondary_account))
       expect(response.body).to include(secondary_account.branded_name)
       expect(response.body).to include(%(href="#{account_home_path}"))

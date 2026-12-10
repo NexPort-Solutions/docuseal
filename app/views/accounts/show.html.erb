@@ -2,14 +2,14 @@
   <%= render 'shared/settings_nav' %>
   <div class="flex-grow max-w-xl mx-auto">
     <h1 class="text-3xl md:text-4xl font-bold mb-4">
-      <%= t('account') %>
+      <%= t('portal') %>
     </h1>
     <%= form_for '', url: settings_account_path, method: :patch,
                      data: { turbo: false },
                      html: { autocomplete: 'off', class: 'space-y-4' } do |f| %>
       <%= fields_for current_account do |ff| %>
         <div class="form-control">
-          <%= ff.label :name, t('company_name'), class: 'label' %>
+          <%= ff.label :name, t('account_name'), class: 'label' %>
           <%= ff.text_field :name, required: true, class: 'base-input', dir: 'auto' %>
         </div>
         <div class="grid md:grid-cols-2 gap-4">
