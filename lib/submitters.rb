@@ -171,8 +171,13 @@ module Submitters
       next if submitter.declined_at?
       next if submitter.preferences['send_email'] == false
 
-      if delay_seconds
-        SendSubmitterInvitationEmailJob.perform_in((delay_seconds + index).seconds, 'submitter_id' => submitter.id)
+      delay = (delay_seconds + index).seconds if delay_seconds
+      consent = submitter.preferences['sms_invitation']
+
+      if consent && !submitter.viewer? && SmsInvitations.enabled?(submitter.account)
+        SmsInvitations.queue_with_email(submitter, consent:, delay:)
+      elsif delay
+        SendSubmitterInvitationEmailJob.perform_in(delay, 'submitter_id' => submitter.id)
       else
         SendSubmitterInvitationEmailJob.perform_async('submitter_id' => submitter.id)
       end

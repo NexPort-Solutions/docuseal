@@ -100,7 +100,8 @@ class SubmissionsController < ApplicationController
   end
 
   def create_submissions(template, submissions_params, params)
-    create_submissions_from_attrs(template, submissions_params[:submission].to_h.values, params)
+    create_submissions_from_attrs(template, submissions_params[:submission].to_h.values, params,
+                                  record_sms_invitation: SmsInvitations.enabled?(template.account))
   end
 
   def create_submissions_from_json(template, params)
@@ -109,7 +110,7 @@ class SubmissionsController < ApplicationController
     create_submissions_from_attrs(template, submissions_attrs, params)
   end
 
-  def create_submissions_from_attrs(template, submissions_attrs, params)
+  def create_submissions_from_attrs(template, submissions_attrs, params, record_sms_invitation: false)
     normalized_submissions_attrs, _, new_fields =
       Submissions::NormalizeParamUtils.normalize_submissions_params!(submissions_attrs, template, add_fields: true)
 
@@ -119,7 +120,8 @@ class SubmissionsController < ApplicationController
                                        submitters_order: params[:preserve_order] == '1' ? 'preserved' : 'random',
                                        submissions_attrs: normalized_submissions_attrs,
                                        new_fields:,
-                                       params: params.merge('send_completed_email' => true))
+                                       params: params.merge('send_completed_email' => true,
+                                                            'record_sms_invitation' => record_sms_invitation))
   end
 
   def save_template_message(template, params)
@@ -130,7 +132,7 @@ class SubmissionsController < ApplicationController
   end
 
   def submissions_params
-    params.permit(submission: { submitters: [:uuid, :email, :phone, :name, { values: {} }] })
+    params.permit(submission: { submitters: [:uuid, :email, :phone, :name, :sms_invitation_consent, { values: {} }] })
   end
 
   def load_template

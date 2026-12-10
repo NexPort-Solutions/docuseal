@@ -424,9 +424,17 @@ module Submissions
       submitter.sent_at =
         submitter.preferences['send_email'] != false && email.present? && is_order_sent ? Time.current : nil
 
+      record_sms_invitation_consent(submitter, attrs, params, user)
+
       assign_completed_attributes(submitter) if submitter.completed_at?
 
       submitter
+    end
+
+    def record_sms_invitation_consent(submitter, attrs, params, user)
+      return unless params['record_sms_invitation'] == true && attrs[:sms_invitation_consent] == '1'
+
+      submitter.preferences['sms_invitation'] = SmsInvitations.consent(submitter.phone, user)
     end
 
     def find_phone_field(submission, values)

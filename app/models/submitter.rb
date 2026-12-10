@@ -61,6 +61,7 @@ class Submitter < ApplicationRecord
   has_many :template_accesses, through: :submission
   has_many :email_events, as: :emailable, dependent: (Docuseal.multitenant? ? nil : :destroy)
 
+  has_many :sms_invitation_deliveries, dependent: :delete_all
   has_many :document_generation_events, dependent: :destroy
   has_many :submission_events, dependent: :destroy
   has_many :start_form_submission_events, -> { where(event_type: :start_form) },

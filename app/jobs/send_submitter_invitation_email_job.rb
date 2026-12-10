@@ -5,7 +5,22 @@ class SendSubmitterInvitationEmailJob
 
   def perform(params = {})
     submitter = Submitter.find(params['submitter_id'])
+    delivery_id = params['sms_invitation_delivery_id']
+    if delivery_id
+      delivery = submitter.sms_invitation_deliveries.find_by(id: delivery_id)
+      return unless delivery&.claim(:email_status)
+    end
 
+    sent = send_email(submitter)
+    delivery&.update!(email_status: sent ? 'sent' : 'skipped')
+  rescue StandardError
+    delivery&.update!(email_status: 'failed')
+    raise
+  end
+
+  private
+
+  def send_email(submitter)
     return if submitter.completed_at?
     return if submitter.declined_at?
     return if submitter.submission.archived_at?
@@ -34,5 +49,6 @@ class SendSubmitterInvitationEmailJob
 
     submitter.sent_at ||= Time.current
     submitter.save!
+    true
   end
 end

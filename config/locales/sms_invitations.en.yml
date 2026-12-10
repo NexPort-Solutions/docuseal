@@ -1,0 +1,32 @@
+en:
+  sms_invitations:
+    channel: SMS (simulated)
+    enable: Enable simulated SMS invitations for this portal
+    consent: The recipient agreed to receive signing texts at this number.
+    opt_in: Also simulate SMS for this recipient. I confirm they agreed to receive signing texts at this number.
+    resend_both: Send email and simulate SMS
+    retry: Retry SMS only
+    consent_required: Confirm the recipient agreed to receive signing texts.
+    request_recorded: Invitation requested. See delivery status below.
+    unavailable: SMS is unavailable for this recipient.
+    message: "%{portal} has requested your signature. Open %{link}"
+    email_status:
+      queued: Queued
+      processing: Sending
+      sent: Sent to email server
+      skipped: Skipped
+      failed: Failed
+    status:
+      queued: Queued
+      processing: Processing
+      simulated: Simulated delivery
+      failed: Failed
+      skipped: Skipped
+      suppressed: Suppressed
+      unknown: Outcome unknown
+    reasons:
+      invalid_phone: Enter a valid international phone number.
+      phone_changed: The phone number has changed since consent was recorded.
+      disabled: SMS is disabled for this portal.
+      ineligible: The signing invitation is no longer eligible for SMS.
+      enqueue_failed: The SMS job could not be queued.

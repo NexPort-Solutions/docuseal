@@ -194,6 +194,9 @@ Rails.application.routes.draw do
 
   resources :submitters, only: %i[], param: 'slug' do
     resources :send_email, only: %i[create], controller: 'submitters_send_email'
+    resource :sms_invitation, only: %i[create], controller: 'submitters_sms_invitations' do
+      post :retry
+    end
   end
 
   get '/submitters/:submitter_slug/download', to: 'submit_form_completed_download#index'

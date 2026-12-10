@@ -40,6 +40,7 @@ module Admin
         @account.update!(account_params)
         save_branding(@account)
         attach_logo(@account)
+        save_sms_invitation_settings
       end
 
       redirect_to admin_accounts_path, notice: I18n.t('division_has_been_updated')
@@ -90,6 +91,13 @@ module Admin
       config = account.account_configs.find_or_initialize_by(key: AccountConfig::BRANDING_SETTINGS_KEY)
       config.value = config.value.to_h.merge(branding_params)
       config.save!
+    end
+
+    def save_sms_invitation_settings
+      return unless SmsInvitations.simulator_enabled? && params[:sms_invitations_enabled].in?(%w[0 1])
+
+      config = @account.account_configs.find_or_initialize_by(key: AccountConfig::SMS_INVITATIONS_KEY)
+      config.update!(value: params[:sms_invitations_enabled] == '1')
     end
 
     def attach_logo(account)

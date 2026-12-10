@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "pg_catalog.plpgsql"
@@ -382,6 +382,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
     t.index ["record_id", "record_type"], name: "index_search_entries_on_record_id_and_record_type", unique: true
   end
 
+  create_table "sms_invitation_deliveries", force: :cascade do |t|
+    t.bigint "submitter_id", null: false
+    t.string "request_key", null: false
+    t.integer "attempt", default: 1, null: false
+    t.string "status", default: "queued", null: false
+    t.string "email_status"
+    t.string "reason"
+    t.string "phone_fingerprint", null: false
+    t.bigint "consented_by_id", null: false
+    t.datetime "consented_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["submitter_id", "request_key", "attempt"], name: "index_sms_invitation_attempts", unique: true
+  end
+
   create_table "submission_events", force: :cascade do |t|
     t.bigint "account_id"
     t.datetime "created_at", null: false
@@ -648,6 +663,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id"
   add_foreign_key "qualified_signing_sessions", "submitters", on_delete: :cascade
+  add_foreign_key "sms_invitation_deliveries", "submitters", on_delete: :cascade
   add_foreign_key "submission_events", "accounts"
   add_foreign_key "submission_events", "submissions"
   add_foreign_key "submission_events", "submitters"

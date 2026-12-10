@@ -1,4 +1,5 @@
 <% has_phone_field = false %>
+<% sms_enabled = can_send_emails && SmsInvitations.enabled?(current_account) %>
 <%= form_for '', url: template_submissions_path(template), html: { class: 'space-y-4', autocomplete: 'off' }, data: { turbo_frame: :_top } do |f| %>
   <% submitters = template.submitters.reject { |e| e['invite_by_uuid'].present? || e['optional_invite_by_uuid'].present? || e['invite_via_field_uuid'].present? } %>
   <dynamic-list class="space-y-4">
@@ -76,6 +77,19 @@
                     <% end %>
                   <% end %>
                 <% end %>
+                <% if sms_enabled && template.fields.any? { |field| field['submitter_uuid'] == item['uuid'] } %>
+                  <% if prefillable_fields.present? && !prefillable_fields.any? { |field| field['type'] == 'phone' } && local_assigns[:require_phone_2fa] != true %>
+                    <label class="form-control text-sm mt-2">
+                      <%= t('phone') %>
+                      <%= telephone_field_tag 'submission[1][submitters][][phone]', nil, id: nil, autocomplete: 'off', class: 'base-input' %>
+                    </label>
+                  <% end %>
+                  <label class="flex items-start gap-2 text-sm mt-2">
+                    <%= check_box_tag 'submission[1][submitters][][sms_invitation_consent]', '1', false,
+                                      id: nil, class: 'checkbox checkbox-sm' %>
+                    <%= t('sms_invitations.opt_in') %>
+                  </label>
+                <% end %>
               </submitter-item>
             <% end %>
           </div>
@@ -93,7 +107,7 @@
   <div>
     <%= render('submitters_order', f:, template:) if can_send_emails %>
     <%= render 'send_email', f:, template:, can_send_emails:, viewer_submitter_uuids: local_assigns[:viewer_submitter_uuids] %>
-    <% if has_phone_field %>
+    <% if has_phone_field && !sms_enabled %>
       <%= render 'send_sms', f: %>
     <% end %>
     <%= render 'extra_fields', f: %>

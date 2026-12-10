@@ -65,6 +65,7 @@ class AccountConfig < ApplicationRecord
   POLICY_LINKS_KEY = 'policy_links'
   ENABLE_MCP_KEY = 'enable_mcp'
   BRANDING_SETTINGS_KEY = 'branding_settings'
+  SMS_INVITATIONS_KEY = 'sms_invitations'
   GOOGLE_OIDC_SETTINGS_KEY = 'google_oidc_settings'
   HOME_PAGE_CONTENT_KEY = 'home_page_content'
 

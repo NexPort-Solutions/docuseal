@@ -73,6 +73,16 @@
     <% end %>
   </div>
 
+  <% if @account.persisted? && SmsInvitations.simulator_enabled? %>
+    <div class="form-control border-t border-base-300 pt-4">
+      <%= hidden_field_tag :sms_invitations_enabled, '0', id: nil %>
+      <label class="flex gap-2 items-center">
+        <%= check_box_tag :sms_invitations_enabled, '1', SmsInvitations.enabled?(@account), class: 'checkbox checkbox-sm' %>
+        <%= t('sms_invitations.enable') %>
+      </label>
+    </div>
+  <% end %>
+
   <div class="form-control pt-2">
     <%= f.button button_title(title: @account.persisted? ? t('update') : t('create')), class: 'base-button' %>
   </div>

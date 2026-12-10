@@ -1,0 +1,33 @@
+<% delivery = submitter.sms_invitation_deliveries.latest_first.first %>
+<% if delivery %>
+  <% initial = submitter.sms_invitation_deliveries.find_by(request_key: delivery.request_key, attempt: 1) %>
+  <dl class="text-sm mt-2" aria-live="polite">
+    <div>
+      <dt class="inline font-medium"><%= t('email') %></dt>
+      <dd class="inline"><%= t("sms_invitations.email_status.#{initial.email_status}") %></dd>
+    </div>
+    <div>
+      <dt class="inline font-medium"><%= t('sms_invitations.channel') %></dt>
+      <dd class="inline"><%= t("sms_invitations.status.#{delivery.status}") %></dd>
+      <% if delivery.reason %>
+        <dd class="block"><%= t("sms_invitations.reasons.#{delivery.reason}") %></dd>
+      <% end %>
+    </div>
+  </dl>
+<% end %>
+<% if SmsInvitations.eligible?(submitter) %>
+  <% if delivery&.status == 'failed' %>
+    <%= button_to t('sms_invitations.retry'), retry_submitter_sms_invitation_path(submitter.slug),
+                  params: { delivery_id: delivery.id }, class: 'btn btn-sm btn-outline w-full mt-2' %>
+  <% end %>
+  <% if submitter.email.present? && Accounts.can_send_emails?(current_account) %>
+    <%= form_with url: submitter_sms_invitation_path(submitter.slug), method: :post, class: 'mt-2 space-y-2' do %>
+      <%= hidden_field_tag :request_key, SecureRandom.uuid, id: nil %>
+      <label class="flex items-start gap-2 text-sm">
+        <%= check_box_tag :sms_consent, '1', false, id: nil, required: true, class: 'checkbox checkbox-sm' %>
+        <%= t('sms_invitations.consent') %>
+      </label>
+      <%= submit_tag t('sms_invitations.resend_both'), class: 'btn btn-sm btn-outline w-full' %>
+    <% end %>
+  <% end %>
+<% end %>
