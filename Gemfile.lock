@@ -1,7 +1,7 @@
 GEM
   remote: https://rubygems.org/
   specs:
-    action_text-trix (2.1.18)
+    action_text-trix (2.1.21)
       railties
     actioncable (8.1.4.1)
       actionpack (= 8.1.4.1)
@@ -539,7 +539,7 @@ GEM
     rubyXL (3.4.35)
       nokogiri (>= 1.10.8)
       rubyzip (>= 3.2.2)
-    rubyzip (3.7.1)
+    rubyzip (3.9.0)
     securerandom (0.4.1)
     semantic_range (3.1.0)
     shakapacker (9.5.0)
