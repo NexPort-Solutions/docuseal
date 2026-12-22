@@ -29,6 +29,12 @@ class McpToken < ApplicationRecord
 
   scope :active, -> { where(archived_at: nil) }
 
+  validates :name, presence: true
+
+  def self.enabled?
+    Docuseal.multitenant? || GlobalConfig.exists?(key: GlobalConfig::ENABLE_MCP_KEY, value: true)
+  end
+
   private
 
   def set_sha256_and_token_prefix

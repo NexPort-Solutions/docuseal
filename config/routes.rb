@@ -232,6 +232,7 @@ Rails.application.routes.draw do
     unless Docuseal.multitenant?
       resources :search_entries_reindex, only: %i[create]
       resources :sms, only: %i[index], controller: 'sms_settings'
+      resources :mcp, only: %i[index new create destroy], controller: 'mcp_settings'
     end
     resources :email, only: %i[index create], controller: 'email_smtp_settings'
     resources :api, only: %i[index create], controller: 'api_settings'

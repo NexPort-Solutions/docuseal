@@ -31,9 +31,7 @@ module Mcp
     def call
       authorize!(:read, Template)
 
-      scope = current_account.templates.accessible_by(current_ability).active
-      templates = Templates.search(current_user, current_account, scope,
-                                   mcp_params['q'])
+      templates = Templates.search(current_user, current_account, readable_templates.active, mcp_params['q'])
 
       limit = mcp_params.fetch('limit', 10).to_i
       limit = 10 if limit <= 0

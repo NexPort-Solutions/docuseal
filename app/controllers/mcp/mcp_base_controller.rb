@@ -55,9 +55,7 @@ module Mcp
     end
 
     def verify_mcp_enabled!
-      return if Docuseal.multitenant?
-
-      return if GlobalConfig.exists?(key: GlobalConfig::ENABLE_MCP_KEY, value: true)
+      return if McpToken.enabled?
 
       render json: { error: 'MCP is disabled' }, status: :forbidden
     end
@@ -72,6 +70,11 @@ module Mcp
 
     def current_ability
       @current_ability ||= Ability.new(current_user, current_account:)
+    end
+
+    def readable_templates
+      scope = ContentPermissions::Scope.new(current_user, account: current_account)
+      current_account.templates.where(id: scope.readable_template_ids)
     end
 
     def content_permissions_resolver

@@ -68,7 +68,7 @@ module Mcp
 
     # rubocop:disable Metrics
     def call
-      @template = current_account.templates.accessible_by(current_ability).find(mcp_params['template_id'])
+      @template = readable_templates.find(mcp_params['template_id'])
 
       authorize!(:read, @template)
 

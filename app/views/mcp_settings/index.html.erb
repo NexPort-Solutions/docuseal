@@ -5,46 +5,26 @@
       <h1 class="text-3xl md:text-4xl font-bold">
         <%= t('mcp_server') %>
       </h1>
-      <div class="flex flex-col md:flex-row gap-y-2 gap-x-4 md:items-center">
-        <div class="tooltip">
-          <%= link_to new_settings_mcp_path, class: 'btn btn-primary btn-md gap-2 w-full md:w-fit', data: { turbo_frame: 'modal' } do %>
-            <%= svg_icon('plus', class: 'w-6 h-6') %>
-            <span><%= t('new_token') %></span>
-          <% end %>
-        </div>
-      </div>
+      <% if McpToken.enabled? %>
+        <%= link_to new_settings_mcp_path, class: 'btn btn-primary btn-md gap-2 w-full md:w-fit', data: { turbo_frame: 'modal' } do %>
+          <%= svg_icon('plus', class: 'w-6 h-6') %>
+          <span><%= t('new_token') %></span>
+        <% end %>
+      <% end %>
     </div>
-    <% if @mcp_token.present? %>
-      <div class="space-y-4 mb-4">
-        <div class="card bg-base-200">
-          <div class="card-body p-6">
-            <label for="mcp_token" class="text-sm font-semibold">
-              <%= t('please_copy_the_token_below_now_as_it_wont_be_shown_again') %>:
-            </label>
-            <div class="flex w-full space-x-4">
-              <input id="mcp_token" type="text" value="<%= @mcp_token.token %>" class="input font-mono input-bordered w-full" autocomplete="off" readonly>
-              <%= render 'shared/clipboard_copy', icon: 'copy', text: @mcp_token.token, class: 'base-button', icon_class: 'w-6 h-6 text-white', copy_title: t('copy'), copied_title: t('copied') %>
-            </div>
+    <p class="mb-4"><%= t('mcp_token_portal', portal: current_user.account.branded_name) %></p>
+    <% unless McpToken.enabled? %>
+      <p class="alert alert-warning mb-4" role="status"><%= t('mcp_disabled_token_management') %></p>
+    <% end %>
+    <% if @new_token %>
+      <div class="card bg-base-200 mb-4" data-turbo-temporary>
+        <div class="card-body p-6">
+          <label for="mcp_token" class="text-sm font-semibold"><%= t('please_copy_the_token_below_now_as_it_wont_be_shown_again') %></label>
+          <div class="flex w-full space-x-4">
+            <input id="mcp_token" type="text" value="<%= @new_token %>" class="input font-mono input-bordered w-full" autocomplete="off" readonly>
+            <%= render 'shared/clipboard_copy', icon: 'copy', text: @new_token, class: 'base-button', icon_class: 'w-6 h-6 shrink-0', title: t('copy') %>
           </div>
-        </div>
-        <div class="space-y-4">
-          <p class="text-2xl font-bold">
-            <%= t('instructions') %>
-          </p>
-          <div class="card bg-base-200">
-            <div class="card-body p-6">
-              <p class="text-2xl font-semibold"><%= t('connect_to_docuseal_mcp') %></p>
-              <p class="text-lg"><%= t('add_the_following_to_your_mcp_client_configuration') %>:</p>
-              <div class="mockup-code overflow-hidden">
-                <% text = JSON.pretty_generate({ mcpServers: { docuseal: { type: 'http', url: "#{root_url(Docuseal.default_url_options)}mcp", headers: { Authorization: "Bearer #{@mcp_token.token}" } } } }).strip %>
-                <span class="top-0 right-0 absolute">
-                  <%= render 'shared/clipboard_copy', icon: 'copy', text:, class: 'btn btn-ghost text-white', icon_class: 'w-6 h-6 text-white', copy_title: t('copy'), copied_title: t('copied') %>
-                </span>
-                <pre class="before:!m-0 pl-4 pb-4"><code class="overflow-hidden w-full"><%== HighlightCode.call(text, 'JSON', theme: 'base16.dark') %></code></pre>
-              </div>
-              <p class="text-lg"><%= t('works_with_claude_desktop_cursor_windsurf_vs_code_and_any_mcp_compatible_client') %></p>
-            </div>
-          </div>
+          <p><%= t('mcp_token_chatgpt_instructions') %></p>
         </div>
       </div>
     <% end %>
@@ -72,11 +52,7 @@
                 <%= mcp_token.name %>
               </td>
               <td>
-                <% if @mcp_token.present? && mcp_token.id == @mcp_token.id %>
-                  <%= @mcp_token.token %>
-                <% else %>
-                  <%= "#{mcp_token.token_prefix}#{'*' * 38}" %>
-                <% end %>
+                <%= "#{mcp_token.token_prefix}#{'*' * (McpToken::TOKEN_LENGTH - mcp_token.token_prefix.length)}" %>
               </td>
               <td>
                 <%= l(mcp_token.created_at.in_time_zone(current_account.timezone), format: :short, locale: current_account.locale) %>
@@ -91,22 +67,5 @@
         </tbody>
       </table>
     </div>
-    <% account_config = AccountConfig.find_or_initialize_by(account: current_account, key: AccountConfig::ENABLE_MCP_KEY) %>
-    <% if can?(:manage, account_config) %>
-      <%= form_for account_config, url: account_configs_path, method: :post do |f| %>
-        <%= f.hidden_field :key %>
-        <div class="flex items-center gap-4 py-2.5">
-          <div class="flex items-center space-x-1">
-            <span class="text-left"><%= t('enable_mcp_server') %></span>
-            <span class="tooltip tooltip-top hidden md:flex cursor-pointer" data-tip="<%= t('all_existing_mcp_connections_will_be_stopped_immediately_when_this_setting_is_disabled') %>">
-              <%= svg_icon('info_circle', class: 'w-4 h-4 shrink-0') %>
-            </span>
-          </div>
-          <submit-form data-on="change" class="flex">
-            <%= f.check_box :value, class: 'toggle', checked: account_config.value == true %>
-          </submit-form>
-        </div>
-      <% end %>
-    <% end %>
   </div>
 </div>

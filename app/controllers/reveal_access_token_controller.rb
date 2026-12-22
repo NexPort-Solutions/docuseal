@@ -14,16 +14,24 @@ class RevealAccessTokenController < ApplicationController
   end
 
   def create
-    authorize!(:manage, current_user.access_token)
+    access_token = current_user.access_token
+    authorize!(:manage, access_token)
 
-    if current_user.valid_password?(params[:password])
-      render turbo_stream: turbo_stream.replace(:access_token_container,
-                                                partial: 'reveal_access_token/access_token',
-                                                locals: { token: current_user.access_token.token })
-    else
-      render turbo_stream: turbo_stream.replace(:modal, template: 'reveal_access_token/show',
-                                                        locals: { error_message: I18n.t('wrong_password') }),
-             status: :unprocessable_content
-    end
+    return render_reveal_error('wrong_password') unless current_user.valid_password?(params[:password])
+
+    token = access_token.readable_token
+    return render_reveal_error('api_token_unreadable') if token.blank?
+
+    render turbo_stream: turbo_stream.replace(:access_token_container,
+                                              partial: 'reveal_access_token/access_token',
+                                              locals: { token: })
+  end
+
+  private
+
+  def render_reveal_error(message)
+    render turbo_stream: turbo_stream.replace(:modal, template: 'reveal_access_token/show',
+                                                      locals: { error_message: I18n.t(message) }),
+           status: :unprocessable_content
   end
 end

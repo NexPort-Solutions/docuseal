@@ -364,6 +364,7 @@ en: &en
   template_details: Template details
   open_full_api_reference: Open Full API Reference
   api_token_has_been_updated: API token has been updated.
+  api_token_unreadable: The saved API token cannot be displayed. Rotate it only when you are ready to update the integrations that use it.
   change_your_password: Change your password
   new_password: New password
   minimum_password_length_characters_minimum: '%{minimum_password_length} characters minimum'
@@ -1088,6 +1089,11 @@ en: &en
   new_token: New token
   token: Token
   mcp_server: MCP Server
+  mcp_tokens: MCP Tokens
+  mcp_token_portal: 'Your MCP requests use your default portal: %{portal}.'
+  mcp_disabled_token_management: MCP is disabled. You can still revoke existing tokens.
+  mcp_token_creation_unavailable: MCP tokens cannot be created for this account right now.
+  mcp_token_chatgpt_instructions: Paste this MCP token into the API key field when connecting DocuSeal in ChatGPT.
   instructions: Instructions
   please_copy_the_token_below_now_as_it_wont_be_shown_again: Please copy the token below now, as it won't be shown again
   mcp_token_has_been_created: MCP token has been created.

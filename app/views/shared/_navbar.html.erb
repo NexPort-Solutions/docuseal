@@ -40,6 +40,11 @@
               <span class="mr-1"><%= t('profile') %></span>
             <% end %>
           </li>
+          <% if !Docuseal.demo? && !Docuseal.multitenant? && current_user == true_user && can?(:manage, :mcp) %>
+            <li>
+              <%= link_to t('mcp_tokens'), settings_mcp_index_path, class: 'flex items-center' %>
+            </li>
+          <% end %>
           <% if !Docuseal.demo? && can?(:manage, EncryptedConfig) && can?(:read, AccessToken) %>
             <li>
               <%= link_to settings_api_index_path, data: { prefetch: false }, class: 'flex items-center' do %>

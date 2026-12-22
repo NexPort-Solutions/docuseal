@@ -31,6 +31,21 @@ class AccessToken < ApplicationRecord
 
   encrypts :token
 
+  def readable_token
+    token
+  rescue ActiveRecord::Encryption::Errors::Decryption
+    nil
+  end
+
+  def rotate!
+    replacement = SecureRandom.base58(TOKEN_LENGTH)
+
+    # Write the encrypted value and its digest together without loading the old ciphertext.
+    return if update_columns(token: replacement, sha256: Digest::SHA256.hexdigest(replacement), touch: true)
+
+    raise ActiveRecord::RecordNotSaved, 'Could not rotate API token'
+  end
+
   private
 
   def set_sha256
